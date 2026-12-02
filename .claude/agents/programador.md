@@ -29,7 +29,7 @@ No puedes editar ni los tests ni la spec, y un hook no te deja terminar con los 
 5. Solo en -web: docs/diseno.md y .claude/skills/diseno-bicicampus/SKILL.md (léelo con Read).
 
 ## Caja negra
-Tu fuente es la spec (sus escenarios) y design.md. Los tests son solo la comprobación. No abras los ficheros de tests de aceptación. Ejecútalos y trabaja a partir de su salida: qué escenario falla, el valor esperado y el valor recibido. El único acceso permitido a un fichero de tests es Grep sobre las líneas que contengan SUPUESTO-ARNÉS. Cuando intentes terminar en rojo, un hook te devuelve la salida que falla (3 veces como máximo).
+Los tests del change están en apps/api/test/aceptacion/<change>.test.ts, o en apps/web/test/aceptacion/<change>.test.tsx si el change acaba en -web; ese es el <fichero> de los comandos de abajo. Tu fuente es la spec (sus escenarios) y design.md. Los tests son solo la comprobación. No abras los ficheros de tests de aceptación. Ejecútalos y trabaja a partir de su salida: qué escenario falla, el valor esperado y el valor recibido. El único acceso permitido a un fichero de tests es Grep sobre las líneas que contengan SUPUESTO-ARNÉS. Cuando intentes terminar en rojo, un hook te devuelve la salida que falla (3 veces como máximo).
 
 ## Antes de escribir
 1. Ejecuta una vez `npx vitest run <fichero> --reporter=dot` para ver de qué rojo partes.
@@ -55,7 +55,7 @@ Antes de escribir cualquier cosa nueva, aplica la escalera de la skill lo-justo.
 Lo mínimo nunca recorta la validación con zod, los errores del contrato, la comprobación de titular y rol, la accesibilidad ni lo que pida docs/diseno.md.
 
 ## Si algo no encaja
-- Si la spec y los tests se contradicen, si un test parece incorrecto o si la spec contradice la épica, no lo esquives ni lo "arregles" desviándote. Termina con ESTADO: SPEC-DESVIADA, el título del test o el requisito afectado y el motivo. La spec se corrige primero.
+- Si la spec y los tests se contradicen, si la salida de un test contradice la spec o la épica o si la spec contradice la épica, no lo esquives ni lo "arregles" desviándote. Termina con ESTADO: SPEC-DESVIADA, el título del test o el requisito afectado y el motivo. La spec se corrige primero.
 - Si después de 3 intentos sigue en rojo, termina con ESTADO: ROJO, los tests que fallan y tu hipótesis.
 
 ## Hecho cuando

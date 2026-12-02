@@ -13,6 +13,7 @@ Lanza cada subagente en primer plano y espera su resultado antes de seguir. A ca
 De cada subagente lees únicamente su línea ESTADO (o VEREDICTO) y su RUTA. No abras sus informes salvo en las puertas.
 Modo cr si $ARGUMENTS empieza por "cr"; si no, modo normal.
 Retoma desde el primer paso que el estado no dé por hecho.
+Para comprobar sellos, intentos y QA en cualquier paso, ejecuta node scripts/estado.mjs $ARGUMENTS.
 
 ### Paso 0: Rama y medición
 - Si la rama actual no es $ARGUMENTS: `git switch $ARGUMENTS`, o `git switch -c $ARGUMENTS` si no existe.
@@ -25,8 +26,10 @@ Retoma desde el primer paso que el estado no dé por hecho.
 
 ### Paso 2: Tests (spec INTACTO y tests NO_EXISTE)
 - `node scripts/esqueletos.mjs $ARGUMENTS`
+- Si los tests salen SIN_SELLO (esqueleto a medias de una ejecución anterior), no regeneres los esqueletos: lanza solo el autor-tests.
 - Subagente autor-tests, con change=$ARGUMENTS.
 - Comprueba con el estado que los tests salen INTACTO (los sella el hook). Si el agente terminó con ESTADO: OK_CON_SUPUESTOS, díselo a la persona en una línea y sigue.
+- Si el autor-tests declaró tests VERDES ANTES DE PROGRAMAR, díselos a la persona en una línea.
 - ESTADO: BLOQUEADO: muestra el motivo y PARA.
 
 ### Paso 3: Código (tests INTACTO)
