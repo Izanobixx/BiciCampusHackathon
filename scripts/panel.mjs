@@ -7,11 +7,12 @@ import { abs, estadoSello, ficheros, leerJSON } from './lib.mjs';
 import { RUTAS } from './rutas.mjs';
 import { SIN_DATO, generarTelemetria } from './telemetria.mjs';
 
-// Tarifa orientativa en dólares por millón de tokens (input, output, cache_read, cache_write). Ajustadla si cambia.
+// Tarifa orientativa en dólares por millón de tokens (input, output, cache_read, cache_write).
+// Entrada y salida, de .claude/hints/modelos-y-presupuesto.md; la caché, un 10 % (lectura) y un 125 % (escritura) de la entrada.
 const TARIFAS = [
-  { re: /sonnet/i, p: [3, 15, 0.3, 3.75] },
-  { re: /haiku/i, p: [1, 5, 0.1, 1.25] },
-  { re: /opus/i, p: [5, 25, 0.5, 6.25] },
+  { re: /sonnet/i, p: [2, 10, 0.2, 2.5] },
+  { re: /haiku/i, p: [0.1, 0.5, 0.01, 0.125] },
+  { re: /opus/i, p: [4, 20, 0.4, 5] },
 ];
 
 const leerCsv = (ruta) => {

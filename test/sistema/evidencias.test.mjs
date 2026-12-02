@@ -61,6 +61,21 @@ test('plan: si cabe, lo dice; sin la línea de presupuesto avisa y no compara', 
   assert.match(leerF(d, 'docs/trabajo/plan-E1.md'), /- resultado: sin comparar/);
 });
 
+test('docs/equipo.md real: plan.mjs lee las 5 personas y cada capacidad tiene dueño', () => {
+  const d = repoTemporal();
+  escribir(d, 'docs/equipo.md', readFileSync(join(REPO, 'docs/equipo.md'), 'utf8'));
+  const caps = ['nucleo', 'estaciones', 'prestamos', 'tarifas', 'incidencias', 'exportacion', 'web'];
+  escribir(d, 'docs/trabajo/historias-E1.md', caps.map((c, i) => `## [US-${i + 1}] H${i}\n${META('E1', 'E1-R1', 'S', '-', `c-${c}`, c)}\n`).join('\n'));
+  const r = node(d, ['scripts/plan.mjs', 'E1']);
+  assert.equal(r.code, 0, r.err);
+  assert.doesNotMatch(r.out, /nadie en el equipo/);
+  assert.doesNotMatch(r.out, /sin-asignar/);
+  const p = leerF(d, 'docs/trabajo/plan-E1.md');
+  const carriles = new Set([...p.matchAll(/^\| c-\w+ \| [^|]+ \| [^|]+ \| (\w+) \|/gm)].map((m) => m[1]));
+  for (const n of carriles) assert.ok(['Jaume', 'Sergio', 'Izan', 'Mario', 'Enric'].includes(n), `carril inesperado: ${n}`);
+  assert.equal(carriles.size, 5);
+});
+
 test('medir: inicio y fin escriben una fila con los minutos', () => {
   const d = repoTemporal();
   let r = node(d, ['scripts/medir.mjs', 'E1', 'planificar', 'fin']);
@@ -147,9 +162,9 @@ test('panel: con datos, cada cifra lleva su fuente y el coste se calcula', () =>
   assert.match(p, /- tests cuyo título coincide con un escenario de spec: 2 \(100 % de los escenarios\)/);
   assert.match(p, /- tests aún pendientes de rellenar: 1/);
   assert.match(p, /- intactos: 1/);
-  assert.match(p, /\| historiador \| 1 \| 1\.000\.000 \| 0 \| 0 \| 0 \| 3 \|/);
+  assert.match(p, /\| historiador \| 1 \| 1\.000\.000 \| 0 \| 0 \| 0 \| 2 \|/);
   assert.match(p, /\| planificar \| 14,5 \|/);
-  assert.match(p, /coste estimado total: 3 USD/);
+  assert.match(p, /coste estimado total: 2 USD/);
   for (const f of ['embudo.csv', 'decisiones.md', 'openspec/changes', 'telemetria.csv', 'medicion.csv']) assert.ok(p.includes(f), `falta la fuente ${f}`);
 });
 
