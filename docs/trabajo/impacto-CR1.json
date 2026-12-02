@@ -1,0 +1,38 @@
+{
+  "cr": "CR1",
+  "reglas": [
+    "CR1-C1",
+    "CR1-C2",
+    "CR1-C3",
+    "CR1-C4",
+    "CR1-C5",
+    "CR1-C6",
+    "CR1-C7",
+    "CR1-C8",
+    "E1-R2",
+    "E1-R3",
+    "E1-R5",
+    "E2-R2",
+    "E2-R8",
+    "E2-R9",
+    "E2-R10",
+    "E3-R3",
+    "E3-R4"
+  ],
+  "propias": [
+    "CR1-C1",
+    "CR1-C2",
+    "CR1-C3",
+    "CR1-C4",
+    "CR1-C5",
+    "CR1-C6",
+    "CR1-C7",
+    "CR1-C8"
+  ],
+  "desconocidas": [],
+  "changes": [],
+  "tests": [],
+  "specs": [],
+  "modo": "COMPLETO",
+  "motivo": "el CR define reglas propias (CR1-C1, CR1-C2, CR1-C3, CR1-C4, CR1-C5, CR1-C6, CR1-C7, CR1-C8)"
+}
