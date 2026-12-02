@@ -27,6 +27,7 @@ const avisos = [];
 // ---- Equipo y coste --------------------------------------------------------
 let coste = { S: 1, M: 2, L: 4 };
 const personas = [];
+let presupuesto = null;
 const eq = leer(RUTAS.equipo);
 if (eq === null) avisos.push(`no existe ${RUTAS.equipo}: un solo carril "sin-asignar" y coste S=1 M=2 L=4`);
 else
@@ -35,6 +36,11 @@ else
     const c = /^\s*[-*]?\s*coste\s*:\s*(.*)$/i.exec(t);
     if (c) {
       for (const m of c[1].matchAll(/([SML])\s*=\s*(\d+(?:\.\d+)?)/gi)) coste[m[1].toUpperCase()] = Number(m[2]);
+      continue;
+    }
+    const pr = /^\s*[-*]?\s*presupuesto restante\s*:\s*(\d+(?:[.,]\d+)?)/i.exec(t);
+    if (pr) {
+      presupuesto = Number(pr[1].replace(',', '.'));
       continue;
     }
     const p = /^\s*[-*]\s+([^:]+?)\s*:\s*(.+)$/.exec(t);
@@ -104,6 +110,31 @@ for (const grupo of olas) {
   }
 }
 
+// ---- Coste y presupuesto ---------------------------------------------------
+// Prioridad de recorte: se deja fuera primero lo de las olas finales y, dentro de una ola, lo más caro.
+// Nunca se recorta el núcleo ni un change del que dependa otro que se mantiene.
+const costeTotal = [...changes.values()].reduce((a, c) => a + c.coste, 0);
+const recorte = [];
+if (presupuesto === null) avisos.push('docs/equipo.md no tiene la línea "presupuesto restante:": no se compara el coste');
+else if (costeTotal > presupuesto) {
+  let resto = costeTotal;
+  const mantenidos = new Set(changes.keys());
+  const candidatos = [...changes.values()]
+    .filter((c) => !esNucleo(c.nombre))
+    .sort((a, b) => b.ola - a.ola || b.coste - a.coste || a.nombre.localeCompare(b.nombre));
+  for (const c of candidatos) {
+    if (resto <= presupuesto) break;
+    const hayDependientes = [...mantenidos].some((n) => n !== c.nombre && changes.get(n).deps.has(c.nombre));
+    if (hayDependientes) continue;
+    mantenidos.delete(c.nombre);
+    recorte.push(c);
+    resto -= c.coste;
+  }
+  avisos.push(`el plan cuesta ${costeTotal} y el presupuesto restante es ${presupuesto}: no cabe`);
+  if (recorte.length) avisos.push(`sugerencia: dejar fuera ${recorte.map((c) => `${c.nombre} (${c.coste}, ola ${c.ola})`).join(', ')}${resto <= presupuesto ? '' : `; aun así quedarían ${resto}, más que el presupuesto`}`);
+  else avisos.push('no hay ningún change recortable: revisad el presupuesto o el alcance');
+}
+
 // ---- Cobertura del contrato ------------------------------------------------
 const contrato = leerJSON(RUTAS.contrato, null);
 if (!contrato?.[id]) avisos.push(`el contrato no tiene la épica ${id}: no se comprueba la cobertura`);
@@ -123,10 +154,12 @@ olas.forEach((grupo, i) => {
   }
   salida.push('');
 });
+salida.push('## Coste', '', `- coste estimado: ${costeTotal}`, `- presupuesto restante: ${presupuesto ?? 'sin dato'}`, `- resultado: ${presupuesto === null ? 'sin comparar' : costeTotal <= presupuesto ? 'cabe' : 'no cabe'}`, ...recorte.map((c) => `- dejar fuera: ${c.nombre} (coste ${c.coste}, ola ${c.ola})`), '');
 salida.push('## Avisos', '', ...(avisos.length ? avisos.map((a) => `- ${a}`) : ['- (ninguno)']), '');
 const destino = abs(`${RUTAS.trabajo}/plan-${id}.md`);
 mkdirSync(dirname(destino), { recursive: true });
 writeFileSync(destino, salida.join('\n'));
 
 for (const a of avisos) console.log(`AVISO: ${a}`);
+console.log(`coste estimado ${costeTotal}, presupuesto restante ${presupuesto ?? 'sin dato'}`);
 console.log(`${historias.length} historias, ${changes.size} changes, ${olas.filter((g) => g?.length).length} olas`);
