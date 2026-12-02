@@ -45,11 +45,11 @@ test('no queda ningún PENDIENTE en los tests', () => {
   assert.deepEqual(con, [], `tests con PENDIENTE: ${con.join(', ')}`);
 });
 
-test('cada valor de negocio.ts lleva su etiqueta [Ex-Rn] y esa regla existe en el contrato', (t) => {
+test('cada valor de negocio.ts lleva su etiqueta [Ex-Rn] o [CRn-Cm] y esa regla existe en el contrato', (t) => {
   const ruta = 'apps/api/src/domain/negocio.ts';
   if (!existsSync(join(REPO, ruta))) return t.skip(`todavía no existe ${ruta}`);
   const { sin, reglas } = valoresSinEtiqueta(leer(ruta));
-  assert.deepEqual(sin, [], `valores sin etiqueta [Ex-Rn]:\n${sin.join('\n')}`);
+  assert.deepEqual(sin, [], `valores sin etiqueta [Ex-Rn] o [CRn-Cm]:\n${sin.join('\n')}`);
   assert.ok(existsSync(join(REPO, 'docs/epicas/contrato.json')), 'falta docs/epicas/contrato.json: ejecuta node scripts/epicas.mjs');
   const contrato = JSON.parse(leer('docs/epicas/contrato.json'));
   const conocidas = new Set(

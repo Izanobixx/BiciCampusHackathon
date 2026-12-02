@@ -210,3 +210,20 @@ test('los scripts nuevos no usan símbolos prohibidos', () => {
   for (const f of ['scripts/impacto-cr.mjs', 'scripts/pausa.mjs', 'scripts/medir.mjs'])
     assert.doesNotMatch(readFileSync(join(REPO, f), 'utf8'), /[—–·→←«»…≥≤]|[\u{1F300}-\u{1FAFF}]/u, f);
 });
+
+test('impacto-cr: usa el campo afecta con rangos expandidos y etiquetas [CRn-Cm]', () => {
+  const d = escenario();
+  const contrato = {
+    ...CONTRATO,
+    E2: { reglas: [8, 9, 10].map((n) => ({ id: `E2-R${n}`, texto: 'x', codes: [] })) },
+    CR1: { reglas: [{ id: 'CR1-C2', texto: 'libre', codes: [], afecta: ['E2-R8', 'E2-R9'] }, { id: 'CR1-C3', texto: 'prohibida', codes: [], afecta: ['E2-R10'] }] },
+  };
+  escribir(d, 'docs/epicas/contrato.json', JSON.stringify(contrato));
+  escribir(d, 'docs/epicas/CR1.md', 'Ejemplos que citan E2 R5 y no deben contar.\n');
+  escribir(d, 'openspec/changes/cr1-zonas/specs/prestamos/spec.md', SPEC('CR1-C2'));
+  const r = node(d, ['scripts/impacto-cr.mjs', 'CR1']);
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /^REGLAS: CR1-C2, CR1-C3, E2-R8, E2-R9, E2-R10$/m);
+  assert.match(r.out, /^MODO: COMPLETO$/m);
+  assert.match(r.out, /^CHANGES: ninguno$/m);
+});

@@ -15,10 +15,10 @@ export const rutaAnalisis = (id, lado) => `${RUTAS.trabajo}/analisis-${id}.${lad
 // Normaliza el texto de una celda: sin backticks, espacios colapsados, minúsculas.
 export const normalizar = (t) => String(t ?? '').replace(/`/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 
-// Identificador de regla: "R1" pasa a "<ID>-R1".
+// Identificador de regla: "R1" pasa a "<ID>-R1" (y, en un CR, "C1" a "<ID>-C1").
 export function claveRegla(id, t) {
   const s = String(t ?? '').replace(/[`*]/g, '').trim().toUpperCase();
-  return /^R\d+$/.test(s) ? `${id}-${s}` : s;
+  return /^R\d+$/.test(s) || (/^CR\d+$/.test(id) && /^C\d+$/.test(s)) ? `${id}-${s}` : s;
 }
 
 const partirHuecos = (md) => {
