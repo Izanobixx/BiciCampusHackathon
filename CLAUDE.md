@@ -1,0 +1,2 @@
+
+@.claude/contexto-generacion.md
