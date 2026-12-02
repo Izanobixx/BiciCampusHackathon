@@ -1,0 +1,2 @@
+# Los comandos y los textos que leen los tests deben salir con LF en cualquier sistema.
+.claude/commands/*.md text eol=lf
