@@ -1,7 +1,7 @@
 ---
 description: Convierte una épica o un CR en requisitos aprobados (docs/trabajo/requisitos-<ID>.md). Uso, /requisitos <ID> [--ligero]. Lanza los analistas, compara, reconcilia, pregunta a la persona lo ambiguo y espera su aprobación.
 disable-model-invocation: true
-allowed-tools: Bash(node scripts/estado.mjs), Bash(node scripts/comparar.mjs:*), Bash(node scripts/consolidar.mjs:*), Bash(node scripts/medir.mjs:*)
+allowed-tools: Bash(node scripts/estado.mjs:*), Bash(node scripts/comparar.mjs:*), Bash(node scripts/consolidar.mjs:*), Bash(node scripts/medir.mjs:*)
 ---
 
 Estado actual del repositorio:
