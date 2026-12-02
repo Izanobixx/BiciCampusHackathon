@@ -9,7 +9,7 @@ Principio: un CR entra por el flujo normal. No se borra ninguna historia, no se 
 
 ## Analistas
 - Lee el CR y el informe de impacto. Para cada regla que toca, rellena la columna afecta: NUEVA, MODIFICA, ELIMINA o SIN_CAMBIO.
-- Etiqueta: si el CR numera sus propias reglas, usa esas ([CR1-R2]); si solo modifica una existente, usa la de la épica ([E2-R5]).
+- Etiqueta: las reglas propias de un CR (C1, C2...) se etiquetan [CR1-C4]; las de épica que modifica, con la de la épica ([E2-R8]). La columna "Afecta a" del CR ("E2 R8-R9") ya viene expandida en el contrato (campo afecta).
 - Analista B, en la cabecera: ALCANCE: SOLO_VALOR si solo cambian valores de negocio.ts; si no, ALCANCE: COMPORTAMIENTO. Si dudas, COMPORTAMIENTO.
 - Si el CR contradice una decisión D-xxx, anótalo en Huecos: esa decisión la revisa una persona.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Impacto de un CR: reglas que toca, changes y tests que las citan ([Ex-Rn]) y modo LIGERO o COMPLETO.
+// Impacto de un CR: reglas que toca, changes y tests que las citan ([Ex-Rn] o [CRn-Cm]) y modo LIGERO o COMPLETO.
 // Modo: LIGERO solo si el CR no define reglas propias y todas las reglas que toca ya llevan su etiqueta
 // en negocio.ts (es decir, solo cambian valores). En cualquier otro caso, o si hay duda, COMPLETO.
 // El analista B puede escalar a COMPLETO con "ALCANCE: COMPORTAMIENTO"; nunca se baja de COMPLETO a LIGERO.
@@ -25,7 +25,7 @@ if (!contrato[id]) {
 }
 
 const clave = (r) => {
-  const m = /^([A-Z]+)(\d+)-R(\d+)$/.exec(r);
+  const m = /^([A-Z]+)(\d+)-[RC](\d+)$/.exec(r);
   return m ? [m[1], Number(m[2]), Number(m[3])] : [r, 0, 0];
 };
 const orden = (a, b) => {
@@ -40,9 +40,11 @@ const conocidas = new Set(
     .flatMap(([, e]) => (e.reglas ?? []).map((r) => r.id)),
 );
 const propias = (contrato[id].reglas ?? []).map((r) => r.id);
-const citadas = [...new Set([...md.matchAll(/\b([A-Z]+\d+)[-\s]R(\d+)\b/g)].map((m) => `${m[1]}-R${m[2]}`))].filter(
-  (r) => !r.startsWith(`${id}-`),
-);
+// Reglas de épica tocadas: el campo afecta de cada regla del CR (ya con los rangos expandidos).
+// Si el contrato no trae ninguno, se recurre a las citas "E2-R5" o "E2 R5" del texto del CR.
+const deAfecta = (contrato[id].reglas ?? []).flatMap((r) => r.afecta ?? []);
+const deTexto = [...md.matchAll(/\b([A-Z]+\d+)[-\s]R(\d+)\b/g)].map((m) => `${m[1]}-R${m[2]}`);
+const citadas = [...new Set(deAfecta.length ? deAfecta : deTexto)].filter((r) => !r.startsWith(`${id}-`));
 const desconocidas = citadas.filter((r) => !conocidas.has(r)).sort(orden);
 const tocadas = [...new Set([...citadas.filter((r) => conocidas.has(r)), ...propias])].sort(orden);
 

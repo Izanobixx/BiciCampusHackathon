@@ -177,18 +177,60 @@ function frontmatter(md) {
   return fm;
 }
 
-export function parsear(id, md) {
-  const fm = frontmatter(md);
-  const reglas = [];
-  for (const l of md.split(/\r?\n/)) {
-    let m = /^\s*\|\s*\**(R\d+)\**\s*\|(.*)$/.exec(l);
-    if (m) {
-      const cs = celdas('|' + m[2]);
-      reglas.push({ id: `${id}-${m[1]}`, texto: cs[0] ?? '', codes: codigos(l.slice(l.indexOf(m[1]) + m[1].length)) });
+// Reglas de épica que cita la columna "Afecta a": "E2 R8–R9" da E2-R8 y E2-R9; "E1 R2–R3, E2 R2" da tres.
+// Acepta raya, guion y "a" en los rangos. "nueva", "E2" sin regla o "-" no dan ninguna.
+export function expandirAfecta(texto) {
+  const salida = [];
+  let epica = null;
+  for (const m of String(texto ?? '').matchAll(/\bE(\d+)\b|\bR(\d+)(?:\s*(?:[–—-]|\s+a\s+)\s*R?(\d+))?/gi)) {
+    if (m[1] !== undefined) {
+      epica = `E${m[1]}`;
       continue;
     }
-    m = /^\s*[-*]\s+\*\*(R\d+)\*\*[\s:.\-–—]*(.*)$/.exec(l);
-    if (m) reglas.push({ id: `${id}-${m[1]}`, texto: m[2].trim(), codes: codigos(m[2]) });
+    if (!epica) continue;
+    const [de, a] = [Number(m[2]), Number(m[3] ?? m[2])];
+    for (let n = Math.min(de, a); n <= Math.max(de, a) && n - Math.min(de, a) < 100; n++) {
+      const r = `${epica}-R${n}`;
+      if (!salida.includes(r)) salida.push(r);
+    }
+  }
+  return salida;
+}
+
+export function parsear(id, md) {
+  const fm = frontmatter(md);
+  const esCR = /^CR\d+$/.test(id);
+  const reRegla = new RegExp(`^\\s*\\|\\s*\\**(${esCR ? '[RC]' : 'R'}\\d+)\\**\\s*\\|(.*)$`);
+  const reViñeta = /^\s*[-*]\s+\*\*(R\d+)\*\*[\s:.\-–—]*(.*)$/;
+  const ls = md.split(/\r?\n/);
+  const reglas = [];
+  let cab = [];
+  let enReglas = false;
+  for (let i = 0; i < ls.length; i++) {
+    const l = ls[i];
+    if (/^\s*\|/.test(l) && esSeparador(ls[i + 1] ?? '')) cab = celdas(l);
+    const h = /^#{1,6}\s+(.*)$/.exec(l);
+    if (h) enReglas = /^reglas\b/i.test(h[1].trim());
+    let m = reRegla.exec(l);
+    if (m) {
+      const cs = celdas('|' + m[2]);
+      const col = cab.findIndex((c) => /^afecta/i.test(c));
+      reglas.push({
+        id: `${id}-${m[1]}`,
+        texto: cs[0] ?? '',
+        codes: codigos(l.slice(l.indexOf(m[1]) + m[1].length)),
+        afecta: col > 0 ? expandirAfecta(cs[col - 1]) : [],
+      });
+      continue;
+    }
+    m = reViñeta.exec(l);
+    if (m) {
+      reglas.push({ id: `${id}-${m[1]}`, texto: m[2].trim(), codes: codigos(m[2]), afecta: [] });
+      continue;
+    }
+    m = enReglas ? /^\s*(\d+)[.)]\s+(.*)$/.exec(l) : null;
+    if (m && !reglas.some((r) => r.id === `${id}-R${m[1]}`))
+      reglas.push({ id: `${id}-R${m[1]}`, texto: m[2].trim(), codes: codigos(m[2]), afecta: [] });
   }
   return {
     id,

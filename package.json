@@ -1,7 +1,6 @@
 {
   "name": "bicicampus",
   "private": true,
-  "type": "module",
   "scripts": {
     "test:sistema": "node --test \"test/sistema/*.test.mjs\"",
     "test": "npm run test:sistema"

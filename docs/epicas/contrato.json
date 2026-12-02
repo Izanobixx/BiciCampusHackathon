@@ -1,0 +1,467 @@
+{
+  "E0": {
+    "titulo": "Contexto del proyecto BiciCampus (léeme primero)",
+    "prioridad": "Info",
+    "reglas": []
+  },
+  "E1": {
+    "titulo": "Estaciones y flota",
+    "prioridad": "Alta",
+    "reglas": [
+      {
+        "id": "E1-R1",
+        "texto": "Solo se listan las estaciones con `activa = true`. Los vehículos de una estación inactiva no se muestran.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E1-R2",
+        "texto": "`docksLibres` = `capacidad` − vehículos presentes en la estación. Están presentes los vehículos en estado `DISPONIBLE`, `RESERVADO` y `AVERIADO`; los `EN_USO` no.",
+        "codes": [
+          "EN_USO"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E1-R3",
+        "texto": "`bicisDisponibles` y `patinetesDisponibles` cuentan solo vehículos en estado `DISPONIBLE`.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E1-R4",
+        "texto": "Semáforo de estación: `VACIA` si no hay ningún vehículo `DISPONIBLE`, `LLENA` si `docksLibres = 0`, `NORMAL` en otro caso. Si se cumplen las dos, `LLENA`.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E1-R5",
+        "texto": "Filtros de vehículos combinables con **Y**: `tipo` (`BICI`/`PATINETE`), `estacionId`, `soloDisponibles` y `bateriaMin` (0–100). Con `bateriaMin` solo se devuelven patinetes.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E1-R6",
+        "texto": "Un patinete con batería **< 20 %** se muestra, pero con `reservable = false` y la marca \"batería baja\".",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E1-R7",
+        "texto": "Estaciones ordenadas por nombre y vehículos por id.",
+        "codes": [],
+        "afecta": []
+      }
+    ]
+  },
+  "E2": {
+    "titulo": "Préstamo y devolución (motor de reglas)",
+    "prioridad": "Crítica",
+    "reglas": [
+      {
+        "id": "E2-R1",
+        "texto": "Solo se puede reservar y desbloquear de **07:00 a 22:00** (todos los días).",
+        "codes": [
+          "FUERA_DE_SERVICIO"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E2-R2",
+        "texto": "El vehículo debe estar `DISPONIBLE`. Para desbloquear sirve también `RESERVADO` por **el mismo usuario**.",
+        "codes": [
+          "VEHICULO_NO_DISPONIBLE"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E2-R3",
+        "texto": "Un usuario bloqueado por excesos de uso (E3) no puede reservar ni desbloquear.",
+        "codes": [
+          "USUARIO_BLOQUEADO"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E2-R4",
+        "texto": "Un usuario solo puede tener **una reserva o un préstamo en curso** a la vez.",
+        "codes": [
+          "PRESTAMO_ACTIVO"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E2-R5",
+        "texto": "Un patinete necesita **batería ≥ 20 %**.",
+        "codes": [
+          "BATERIA_INSUFICIENTE"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E2-R6",
+        "texto": "Una reserva dura **10 minutos**. Si no se desbloquea, caduca y el vehículo vuelve a `DISPONIBLE`. Intentar desbloquear una reserva caducada devuelve el error.",
+        "codes": [
+          "RESERVA_CADUCADA"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E2-R7",
+        "texto": "Solo el titular puede devolver el vehículo.",
+        "codes": [
+          "NO_ES_TITULAR"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E2-R8",
+        "texto": "La estación debe existir y estar `activa`.",
+        "codes": [
+          "ESTACION_NO_OPERATIVA"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E2-R9",
+        "texto": "La estación debe tener al menos **un dock libre** (E1 R2).",
+        "codes": [
+          "ESTACION_LLENA"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E2-R10",
+        "texto": "Al devolver, el préstamo pasa a `FINALIZADO`, el vehículo pasa a `DISPONIBLE` en esa estación y se calculan los minutos usados (E3 calcula el importe).",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E2-R11",
+        "texto": "**Patinetes:** la batería baja `⌊minutos / 3⌋` puntos al devolver, con mínimo 0. Una bici no cambia.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E2-R12",
+        "texto": "Un préstamo cuya duración supera las **4 h** se marca `excedido = true` al devolverlo (E3 aplica recargo y penalización). Además, el proceso de mantenimiento (R6) lo marca en cuanto lo detecta, aunque siga en curso. Se ejecuta con el reloj inyectable (endpoint o tarea), sin cron externo.",
+        "codes": [],
+        "afecta": []
+      }
+    ]
+  },
+  "E3": {
+    "titulo": "Tarifas, bonos y penalizaciones",
+    "prioridad": "Alta",
+    "reglas": [
+      {
+        "id": "E3-R1",
+        "texto": "El importe se calcula al devolver el vehículo (E2 R10) con la tarifa de la tabla anterior.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E3-R2",
+        "texto": "Se aplica el bono **vigente en el instante de inicio del préstamo**, no el de la devolución. Un bono vigente cubre desde `desde` hasta `hasta`, ambos incluidos.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E3-R3",
+        "texto": "**Tope diario:** un usuario no paga más de **6,00 €** por día natural en tarifas. El importe del viaje se limita a lo que falte hasta el tope. El día es el de la **devolución**.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E3-R4",
+        "texto": "**Recargo por exceso:** si el préstamo supera las 4 h (`excedido`, E2 R12), se suma **5,00 €**. El recargo se aplica después del tope y no cuenta para él.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E3-R5",
+        "texto": "**Penalización:** 2 préstamos `excedido` en **30 días** bloquean al usuario **7 días**, contados desde la hora del segundo exceso (E2 R3).",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E3-R6",
+        "texto": "Contratar un bono: `POST /usuarios/:id/bonos` con `{ tipo, desde }`. `hasta` = `desde` + 29 días (30 días en total). `desde` no puede ser anterior a hoy.",
+        "codes": [
+          "FECHA_NO_PERMITIDA"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E3-R7",
+        "texto": "No se puede contratar un bono si ya hay otro vigente o solapado.",
+        "codes": [
+          "BONO_YA_ACTIVO"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E3-R8",
+        "texto": "Solo el propio usuario consulta su cuenta y contrata su bono.",
+        "codes": [
+          "NO_ES_TITULAR"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E3-R9",
+        "texto": "\"Mi cuenta\" muestra el bloqueo y su fecha de fin si existe, y el total pagado hoy.",
+        "codes": [],
+        "afecta": []
+      }
+    ]
+  },
+  "E4": {
+    "titulo": "Incidencias, mantenimiento y panel de flota",
+    "prioridad": "Media",
+    "reglas": [
+      {
+        "id": "E4-R1",
+        "texto": "`descripcion` obligatoria, de **5 a 200 caracteres**.",
+        "codes": [
+          "DESCRIPCION_INVALIDA"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E4-R2",
+        "texto": "`BATERIA` solo se puede reportar sobre un patinete.",
+        "codes": [
+          "TIPO_NO_APLICABLE"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E4-R3",
+        "texto": "Un usuario no puede reportar el mismo `tipo` sobre el mismo vehículo si ya hay una incidencia suya sin resolver.",
+        "codes": [
+          "INCIDENCIA_DUPLICADA"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E4-R4",
+        "texto": "Máximo **5 incidencias por usuario y día**.",
+        "codes": [
+          "LIMITE_INCIDENCIAS"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E4-R5",
+        "texto": "Una incidencia `GRAVE` pone el vehículo en `AVERIADO`. Si estaba `RESERVADO`, la reserva se anula. Si estaba `EN_USO`, el préstamo sigue y **al devolverlo** queda `AVERIADO` en lugar de `DISPONIBLE`.",
+        "codes": [
+          "EN_USO"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E4-R6",
+        "texto": "Una incidencia `LEVE` no cambia el estado del vehículo.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E4-R7",
+        "texto": "Si el **titular** reporta una incidencia `GRAVE` mientras su préstamo está `EN_CURSO`, el viaje **no se cobra** (`importeCent = 0` y sin recargo). Un vehículo `AVERIADO` no se puede reservar ni desbloquear (E2 R2).",
+        "codes": [
+          "EN_CURSO"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E4-R8",
+        "texto": "Solo el `OPERARIO` ve la cola (`GET /incidencias?estado=…`) y cambia el estado de las incidencias.",
+        "codes": [
+          "ROL_NO_AUTORIZADO"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E4-R9",
+        "texto": "Ciclo de vida: `ABIERTA` → `EN_REPARACION` → `RESUELTA`. No se permiten saltos ni vuelta atrás.",
+        "codes": [
+          "EN_REPARACION",
+          "TRANSICION_INVALIDA"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E4-R10",
+        "texto": "La cola se ordena por gravedad (`GRAVE` primero) y luego por antigüedad.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E4-R11",
+        "texto": "Al resolver, si el vehículo está `AVERIADO` y **no quedan incidencias `GRAVE` sin resolver**, vuelve a `DISPONIBLE` en su estación. Si se resuelve una de tipo `BATERIA`, la batería del patinete pasa a **100 %**.",
+        "codes": [],
+        "afecta": []
+      }
+    ]
+  },
+  "E5": {
+    "titulo": "[Stretch] Exportar mis viajes a CSV",
+    "prioridad": "Baja",
+    "reglas": [
+      {
+        "id": "E5-R1",
+        "texto": "`GET /usuarios/:id/viajes.csv` devuelve los préstamos `FINALIZADO` del usuario, del más reciente al más antiguo. Solo el titular lo puede pedir (`NO_ES_TITULAR`).",
+        "codes": [
+          "NO_ES_TITULAR"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "E5-R2",
+        "texto": "Formato: UTF-8 con BOM, separador `;`, fin de línea `\\r\\n` y una fila de cabecera.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E5-R3",
+        "texto": "Columnas, en este orden: `codigo;vehiculo;tipo;origen;destino;inicio;fin;minutos;importe_eur;recargo_eur;total_eur`.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E5-R4",
+        "texto": "Fechas en ISO local (`2026-12-01T09:10`), zona `Europe/Madrid`. Importes en euros con **coma decimal** y dos decimales (`2,00`).",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E5-R5",
+        "texto": "Si no hay viajes, devuelve solo la cabecera.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "E5-R6",
+        "texto": "Un botón \"Descargar mis viajes\" en \"Mi cuenta\" (E3).",
+        "codes": [],
+        "afecta": []
+      }
+    ]
+  },
+  "CR1": {
+    "titulo": "¡Cambio de requisitos! Zonas y devolución libre",
+    "prioridad": "Crítica",
+    "reglas": [
+      {
+        "id": "CR1-C1",
+        "texto": "Existe una entidad `Zona { id, nombre, tipo: LIBRE \\",
+        "codes": [
+          "ROL_NO_AUTORIZADO"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "CR1-C2",
+        "texto": "Devolver admite `{ zonaId }` en lugar de `{ estacionId }`. Es una **devolución libre**. Solo la pueden hacer los `PATINETE`.",
+        "codes": [
+          "DEVOLUCION_LIBRE_NO_PERMITIDA"
+        ],
+        "afecta": [
+          "E2-R8",
+          "E2-R9"
+        ]
+      },
+      {
+        "id": "CR1-C3",
+        "texto": "Devolver en una zona `PROHIBIDA` se rechaza y el préstamo **sigue en curso**.",
+        "codes": [
+          "ZONA_PROHIBIDA"
+        ],
+        "afecta": [
+          "E2-R10"
+        ]
+      },
+      {
+        "id": "CR1-C4",
+        "texto": "Un patinete devuelto en zona libre pasa al nuevo estado `FUERA_DE_ESTACION` (con `zonaId`). **No ocupa dock**, no se puede reservar ni desbloquear y no cuenta como disponible.",
+        "codes": [
+          "FUERA_DE_ESTACION",
+          "VEHICULO_NO_DISPONIBLE"
+        ],
+        "afecta": [
+          "E1-R2",
+          "E1-R3",
+          "E2-R2"
+        ]
+      },
+      {
+        "id": "CR1-C5",
+        "texto": "Una devolución libre añade **1,00 €** de recargo (`recargoCent += 100`). El recargo no se descuenta con el bono ni cuenta para el tope diario.",
+        "codes": [],
+        "afecta": [
+          "E3-R3",
+          "E3-R4"
+        ]
+      },
+      {
+        "id": "CR1-C6",
+        "texto": "Máximo **3 devoluciones libres por usuario en 7 días**. La cuarta se rechaza.",
+        "codes": [
+          "DEVOLUCION_LIBRE_BLOQUEADA"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "CR1-C7",
+        "texto": "El `OPERARIO` recoge un vehículo con `POST /vehiculos/:id/recoger` y `{ estacionId }`: vuelve a `DISPONIBLE` en esa estación (aplican E2 R8–R9 sobre la estación).",
+        "codes": [
+          "ROL_NO_AUTORIZADO",
+          "ESTACION_LLENA"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "CR1-C8",
+        "texto": "El catálogo (E1) muestra los vehículos `FUERA_DE_ESTACION` con su zona y admite el filtro `estado`.",
+        "codes": [
+          "FUERA_DE_ESTACION"
+        ],
+        "afecta": [
+          "E1-R5"
+        ]
+      }
+    ]
+  },
+  "CR2": {
+    "titulo": "¡Cambio de requisitos! Rebalanceo y tareas del operario",
+    "prioridad": "Alta",
+    "reglas": []
+  },
+  "_catalogo": [
+    "BATERIA_INSUFICIENTE",
+    "BONO_YA_ACTIVO",
+    "DESCRIPCION_INVALIDA",
+    "DEVOLUCION_LIBRE_BLOQUEADA",
+    "DEVOLUCION_LIBRE_NO_PERMITIDA",
+    "EN_CURSO",
+    "EN_REPARACION",
+    "EN_USO",
+    "ESTACION_LLENA",
+    "ESTACION_NO_OPERATIVA",
+    "FECHA_NO_PERMITIDA",
+    "FUERA_DE_ESTACION",
+    "FUERA_DE_SERVICIO",
+    "INCIDENCIA_DUPLICADA",
+    "LIMITE_INCIDENCIAS",
+    "NO_ES_TITULAR",
+    "PRESTAMO_ACTIVO",
+    "RESERVA_CADUCADA",
+    "ROL_NO_AUTORIZADO",
+    "TIPO_NO_APLICABLE",
+    "TRANSICION_INVALIDA",
+    "USUARIO_BLOQUEADO",
+    "VEHICULO_NO_DISPONIBLE",
+    "ZONA_PROHIBIDA"
+  ]
+}
