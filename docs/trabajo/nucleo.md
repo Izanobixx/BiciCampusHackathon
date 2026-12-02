@@ -1,6 +1,6 @@
 # Change nucleo
 
-Entrada del arquitecto para el change `nucleo` (ola 0, capacidad `nucleo`). Construye la base sobre la que se apoyan E1 a E5: monorepo, API vacía de negocio pero con sus cimientos, seed completo, web vacía con entorno de test y los valores de negocio etiquetados. Fuentes: E0 a E4 de la wiki, `.claude/hints/stack-y-estandares.md` y las decisiones D-001, D-003, D-006, D-009 y D-013 (resumidas en la skill contrato-bicicampus; si `docs/memoria/decisiones.md` dice otra cosa, manda decisiones.md).
+Entrada del arquitecto para el change `nucleo` (ola 0, capacidad `nucleo`). Construye la base sobre la que se apoyan E1 a E5: monorepo, API vacía de negocio pero con sus cimientos, seed completo, web vacía con entorno de test y los valores de negocio etiquetados. Fuentes: E0 a E4 de la wiki, `.claude/hints/stack-y-estandares.md` y las decisiones D-001, D-003, D-006, D-009 y D-013 (resumidas en la skill contrato-bicicampus; si `docs/memoria/decisiones.md` dice otra cosa, manda decisiones.md), más D-016 y D-050 (ver Decisiones).
 
 ## 1. Monorepo
 - `package.json` raíz con `"workspaces": ["apps/api", "apps/web"]`.
@@ -27,7 +27,7 @@ Entrada del arquitecto para el change `nucleo` (ola 0, capacidad `nucleo`). Cons
 | ERROR_INTERNO | 500, sin detalles internos | D-006 |
 
 - Una ruta que no existe responde 404 `NO_ENCONTRADO`. Un fallo inesperado responde 500 `ERROR_INTERNO` sin stack ni mensaje interno.
-- Reloj: la cabecera `X-Reloj` lleva la hora simulada en ISO con zona (`2026-12-01T09:10:00+01:00`) y solo se acepta fuera de producción (`NODE_ENV` distinto de `production`). Un middleware la convierte en `now: Date` y se la pasa al dominio. Sin cabecera, o en producción, `now` es la hora real. Las horas de negocio se interpretan en Europe/Madrid.
+- Reloj: la cabecera `X-Reloj` lleva la hora simulada en ISO con zona (`2026-12-01T09:10:00+01:00`) y solo se acepta fuera de producción (`NODE_ENV` distinto de `production`, D-016). Un middleware la convierte en `now: Date` y se la pasa al dominio. Sin cabecera, o en producción, `now` es la hora real. Las horas de negocio se interpretan en Europe/Madrid.
 - Usuario: la cabecera `X-Usuario` lleva un usuario demo (u1 a u5) y deja `req.usuario` para las rutas que lo necesiten. No hay login.
 
 ## 3. Seed completo (E0)
@@ -52,7 +52,7 @@ SQLite con better-sqlite3 en `apps/api/data/bicicampus.db` (fuera de git). `npm 
 - Vehículos: 80 (60 bicis B-001 a B-060 y 20 patinetes P-001 a P-020). Todos `DISPONIBLE` salvo B-060, `AVERIADO`. Las bicis tienen batería nula.
 - Batería de los patinetes: de P-001 a P-016, `100 - 4 * (n - 1)` (P-001 = 100, P-016 = 40); P-017 = 20, P-018 = 19, P-019 = 10 y P-020 = 5.
 - Incidencia (dato semilla de E4): `FRENOS`, `GRAVE`, `ABIERTA`, sobre B-060, reportada por u2 el 2026-11-29, con la descripción "Freno trasero sin respuesta".
-- Préstamos de u3: dos préstamos `FINALIZADO` con `excedido = true`, uno que termina el 2026-11-02 y otro el 2026-11-20 (ver Huecos).
+- Préstamos de u3 (D-050): dos préstamos `FINALIZADO` con `excedido = true`, ambos con B-001, con origen y destino ST-01 y devueltos a las 12:00 Europe/Madrid, el 2026-11-02 y el 2026-11-20. El bloqueo de 7 días termina el 2026-11-27 a las 12:00.
 - Sin reservas ni más préstamos.
 
 ## 4. Web vacía (Vite, :5173, proxy de /api a :3001)
@@ -124,11 +124,17 @@ Escenario: [NUCLEO-5] P-018 tiene batería 19 y P-017 batería 20
   Cuando se consultan P-018 y P-017
   Entonces P-018 tiene batería 19 y P-017 tiene batería 20
 
+## Decisiones
+Pendientes de registrar en `docs/memoria/decisiones.md` cuando exista (formato C5).
+- D-050 (préstamos excedidos de u3 en el seed): los dos préstamos excedidos de u3 (2 y 20 de noviembre de 2026) son con B-001, desde y hacia ST-01, devueltos a las 12:00 Europe/Madrid; el bloqueo termina el 27-nov a las 12:00. Decide: Izan, 2026-12-02.
+- D-016 (X-Reloj en producción): la cabecera X-Reloj solo se acepta fuera de producción (NODE_ENV distinto de production). Decide: Izan, 2026-12-02.
+
 ## Fuera de alcance
-Endpoints de E1 a E5, pantallas, login, mapa y tiempo real. Los valores del panel de E4 (top 3 de estaciones, ventana de 7 días) no tienen una regla numerada que los etiquete, así que quedan fuera de negocio.ts hasta decidirlo.
+Endpoints de E1 a E5, pantallas, login, mapa y tiempo real. Los valores del panel de E4 (top 3 de estaciones, ventana de 7 días) no tienen una regla numerada que los etiquete: quedan fuera de negocio.ts y son un hueco para /requisitos E4.
 
 ## Huecos y supuestos (para la persona, antes de sellar la spec)
-- Préstamos excedidos de u3: E0 y E3 solo dicen que existen, con fin el 2 y el 20 de noviembre y 4 h o más de duración. No fijan vehículo, estaciones, hora ni importe. Hay que decidirlo (la hora del segundo exceso fija el fin del bloqueo, que E3 sitúa el 27-nov a esa misma hora).
+- Préstamos de u3: D-050 fija vehículo, estaciones y hora de devolución, pero no la hora de inicio ni el importe. El inicio debe dar más de 4 h de duración (antes de las 08:00), y el importe no afecta al bloqueo.
+- Valores del panel de E4: hueco para /requisitos E4 (ver Fuera de alcance).
 - `ahora` en `/api/salud` y la factoría `crearApp(db)` son una elección de este documento para poder probar NUCLEO-3 sin endpoints de negocio.
-- Supuestos sin decisión registrada: un `X-Reloj` no interpretable responde 422 `PARAMETRO_INVALIDO` (D-009) y un `X-Usuario` que no sea u1 a u5 también. Que X-Reloj solo se acepte fuera de producción está pedido pero todavía no es una D-xxx: registrarla con el siguiente número del bloque de quien la tome.
+- Supuestos sin decisión registrada: un `X-Reloj` no interpretable responde 422 `PARAMETRO_INVALIDO` (D-009) y un `X-Usuario` que no sea u1 a u5 también.
 - E0 habla de 8 estaciones activas y E1 de 9 con ST-09 inactiva: se sigue E1 (9 en total, 8 activas).
