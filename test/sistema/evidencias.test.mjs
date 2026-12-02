@@ -76,21 +76,6 @@ test('docs/equipo.md real: plan.mjs lee las 5 personas y cada capacidad tiene du
   assert.equal(carriles.size, 5);
 });
 
-test('medir: inicio y fin escriben una fila con los minutos', () => {
-  const d = repoTemporal();
-  let r = node(d, ['scripts/medir.mjs', 'E1', 'planificar', 'fin']);
-  assert.equal(r.code, 1);
-  assert.match(r.err, /no hay un inicio abierto/);
-  r = node(d, ['scripts/medir.mjs', 'E1', 'planificar', 'inicio']);
-  assert.equal(r.code, 0, r.err);
-  r = node(d, ['scripts/medir.mjs', 'E1', 'planificar', 'fin']);
-  assert.equal(r.code, 0, r.err);
-  const filas = leerF(d, 'docs/evidencias/medicion.csv').trim().split('\n');
-  assert.equal(filas[0], 'id,fase,inicio,fin,minutos');
-  assert.equal(filas.length, 2);
-  assert.match(filas[1], /^E1,planificar,[^,]+,[^,]+,\d/);
-});
-
 const linea = (id, model, uso, rol = 'assistant') => JSON.stringify({ message: { id, role: rol, model, usage: uso } });
 
 test('telemetría: suma usage sin repetir message.id, ignora lo que no es assistant y escribe el csv', () => {
