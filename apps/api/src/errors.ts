@@ -1,0 +1,35 @@
+export const catalogo = {
+  FUERA_DE_SERVICIO: 409,
+  VEHICULO_NO_DISPONIBLE: 409,
+  USUARIO_BLOQUEADO: 409,
+  PRESTAMO_ACTIVO: 409,
+  BATERIA_INSUFICIENTE: 409,
+  RESERVA_CADUCADA: 409,
+  NO_ES_TITULAR: 409,
+  ESTACION_NO_OPERATIVA: 409,
+  ESTACION_LLENA: 409,
+  BONO_YA_ACTIVO: 409,
+  INCIDENCIA_DUPLICADA: 409,
+  LIMITE_INCIDENCIAS: 409,
+  ROL_NO_AUTORIZADO: 409,
+  TRANSICION_INVALIDA: 409,
+  DESCRIPCION_INVALIDA: 422,
+  TIPO_NO_APLICABLE: 422,
+  FECHA_NO_PERMITIDA: 422,
+  PARAMETRO_INVALIDO: 422,
+  NO_ENCONTRADO: 404,
+  ERROR_INTERNO: 500,
+} as const;
+
+export type Code = keyof typeof catalogo;
+
+export class ErrorNegocio extends Error {
+  readonly status: number;
+  constructor(
+    readonly code: Code,
+    message: string,
+  ) {
+    super(message);
+    this.status = catalogo[code];
+  }
+}
