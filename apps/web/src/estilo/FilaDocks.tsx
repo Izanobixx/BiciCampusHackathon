@@ -41,16 +41,16 @@ function Caja({ clase }: { clase: string }) {
   );
 }
 
-function Dock({ v, indice, total, reservando }: { v?: VehiculoDock; indice: number; total: number; reservando: boolean }) {
+function Dock({ v, indice, reservando }: { v?: VehiculoDock; indice: number; reservando: boolean }) {
   const clases = ["dock"];
-  const estilo = { "--indice": indice, "--total": total } as CSSProperties;
+  const estilo = { "--indice": indice } as CSSProperties;
   if (!v) clases.push("dock-libre");
   else if (v.estado === "AVERIADO") clases.push("dock-averiado");
   else {
     clases.push(v.tipo === "BICI" ? "dock-bici" : "dock-patinete");
     if (v.tipo === "PATINETE" && v.bateriaBaja) clases.push("dock-bateria-baja");
   }
-  if (reservando) clases.push("dock-reservado", "dock-reservando");
+  if (reservando) clases.push("dock-reservado");
   return (
     <li className={clases.join(" ")} style={estilo}>
       <Caja clase="placa" />
@@ -69,9 +69,9 @@ function Dock({ v, indice, total, reservando }: { v?: VehiculoDock; indice: numb
 export function FilaDocks({ capacidad, vehiculos, reservando }: Props) {
   const aria = describirOcupacion(capacidad, vehiculos) + (reservando ? `, ${reservando} reservado` : "");
   return (
-    <ul className="fila-docks entrada" role="img" aria-label={aria}>
+    <ul className="fila-docks" role="img" aria-label={aria} style={{ "--total": capacidad } as CSSProperties}>
       {Array.from({ length: capacidad }, (_, i) => (
-        <Dock key={i} v={vehiculos[i]} indice={i} total={capacidad} reservando={!!reservando && vehiculos[i]?.id === reservando} />
+        <Dock key={i} v={vehiculos[i]} indice={i} reservando={!!reservando && vehiculos[i]?.id === reservando} />
       ))}
     </ul>
   );

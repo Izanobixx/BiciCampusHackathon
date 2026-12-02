@@ -37,16 +37,10 @@
   --radio-boton: 8px;
   --radio-hoja: 16px 16px 0 0;
 
-  /* Volumen de los docks (CSS 3D) */
-  --dock-ancho: 20px;
-  --dock-fondo: 16px;
-  --dock-celda: 28px;
-  --dock-alto-placa: 8px;
-  --dock-alto-bici: 28px;
-  --dock-alto-patinete: 36px;
-  --sombra-lado: rgb(0 0 0 / 0.28);
-  --luz-cima: rgb(255 255 255 / 0.35);
-  --hueco-hondo: rgb(31 36 39 / 0.3);
+  /* Volumen de los docks (CSS 3D), en % del ancho de cada celda (cqi) */
+  --sombra-lado: rgb(0 0 0 / 0.3);
+  --luz-cima: rgb(255 255 255 / 0.28);
+  --hueco-hondo: rgb(31 36 39 / 0.22); /* asfalto en sombra */
 }
 
 html {
