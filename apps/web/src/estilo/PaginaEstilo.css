@@ -1,0 +1,20 @@
+.pagina-estilo {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--e6) var(--e4) var(--e12);
+  display: grid;
+  gap: var(--e8);
+}
+.pagina-estilo h1 { font-size: var(--texto-40); color: var(--azul-senal); }
+.pagina-estilo h2 { font-size: var(--texto-28); }
+.pagina-estilo p { font-size: var(--texto-16); margin: var(--e1) 0 0; }
+.boton {
+  margin-top: var(--e4);
+  padding: var(--e3) var(--e6);
+  min-height: var(--e12);
+  background: var(--azul-senal);
+  color: var(--papel);
+  border: 0;
+  border-radius: var(--radio-boton);
+  font: 700 var(--texto-16) var(--fuente-texto);
+}

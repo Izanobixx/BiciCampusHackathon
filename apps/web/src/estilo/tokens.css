@@ -1,0 +1,80 @@
+/* Tokens de BiciCampus (docs/diseno.md). Único sitio con colores, tamaños de letra y sombras. */
+@import "@fontsource/barlow-semi-condensed/500.css";
+@import "@fontsource/barlow-semi-condensed/600.css";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+
+:root {
+  /* Color: 7 tonos con nombre */
+  --hormigon: #e9ecea;
+  --papel: #f8f9f8;
+  --asfalto: #1f2427;
+  --azul-senal: #1c4e8f;
+  --verde-dock: #2e7d4f;
+  --ambar-bateria: #c98a00;
+  --rojo-averia: #b8362b;
+
+  /* Tipografía */
+  --fuente-titulo: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  --fuente-texto: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --texto-14: 0.875rem;
+  --texto-16: 1rem;
+  --texto-20: 1.25rem;
+  --texto-28: 1.75rem;
+  --texto-40: 2.5rem;
+
+  /* Espaciado en múltiplos de 4 px */
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 16px;
+  --e6: 24px;
+  --e8: 32px;
+  --e12: 48px;
+
+  /* Radios por jerarquía */
+  --radio-dock: 3px;
+  --radio-boton: 8px;
+  --radio-hoja: 16px 16px 0 0;
+
+  /* Volumen de los docks (CSS 3D) */
+  --dock-ancho: 20px;
+  --dock-fondo: 16px;
+  --dock-celda: 28px;
+  --dock-alto-placa: 8px;
+  --dock-alto-bici: 28px;
+  --dock-alto-patinete: 36px;
+  --sombra-lado: rgb(0 0 0 / 0.28);
+  --luz-cima: rgb(255 255 255 / 0.35);
+  --hueco-hondo: rgb(31 36 39 / 0.3);
+}
+
+html {
+  background: var(--hormigon);
+  color: var(--asfalto);
+  font-family: var(--fuente-texto);
+  font-size: 100%;
+  line-height: 1.5;
+}
+
+body { margin: 0; }
+
+h1, h2, h3 {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.cifra, .id {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+p, li { max-width: 70ch; }
+
+:focus-visible {
+  outline: 3px solid var(--azul-senal);
+  outline-offset: 2px;
+}
