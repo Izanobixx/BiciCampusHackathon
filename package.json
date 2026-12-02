@@ -1,12 +1,20 @@
 {
   "name": "bicicampus",
   "private": true,
-  "workspaces": ["apps/api", "apps/web"],
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
   "scripts": {
     "dev": "npm run dev --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "seed": "npm run seed -w apps/api",
     "test:sistema": "node --test \"test/sistema/*.test.mjs\"",
     "test": "npm run test --workspaces --if-present && npm run test:sistema"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true
   }
 }
