@@ -2,7 +2,7 @@
 description: Construye UN change de punta a punta (spec, tests, código y QA) con sus puertas humanas. Uso: /construir <change>
 argument-hint: <change>
 disable-model-invocation: true
-allowed-tools: Bash(node scripts/estado.mjs)
+allowed-tools: Bash(node scripts/estado.mjs:*), Bash(node scripts/esqueletos.mjs:*), Bash(node scripts/medir.mjs:*)
 ---
 
 ## Estado (generado; no explores)
