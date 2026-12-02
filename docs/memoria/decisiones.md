@@ -29,12 +29,20 @@ Este documento lo leen todos los agentes. Solo lo escribe el orquestador, despu�
 - D-014 (planificación): un escenario que necesita un endpoint de otra épica se traslada a esa épica y se anota en `docs/trabajo/dependencias.md`. Decide: equipo, 2026-12-02.
 - D-015 (pantallas): cada épica con wireframes tiene su change `<épica>-web` en la última ola. Decide: equipo, 2026-12-02.
 - D-016 (X-Reloj en producción): la cabecera `X-Reloj` solo se acepta fuera de producción (NODE_ENV distinto de production). Decide: Izan, 2026-12-02.
+- D-070 (E2-R1, horario): los límites 07:00:00 y 22:00:00 están permitidos y 22:00:01 es `FUERA_DE_SERVICIO`. A las 22:05 con P-018 al 19 % gana `FUERA_DE_SERVICIO` sobre `BATERIA_INSUFICIENTE` (cierra D-004). Desbloquear a las 22:03 una reserva hecha a las 21:55 devuelve `FUERA_DE_SERVICIO`. Decide: Mario, 2026-12-02.
+- D-071 (E2-R2, disponibilidad y roles): reservar un vehículo ya reservado por el mismo usuario devuelve `VEHICULO_NO_DISPONIBLE`. u4 (OPERARIO) y u5 (GESTOR) pueden reservar y desbloquear: E2 no restringe por rol. Decide: Mario, 2026-12-02.
+- D-072 (E2-R3, fin del bloqueo): a las 12:00:00 del 27-nov u3 ya no está bloqueada. Cómo se muestra el bloqueo en pantalla lo decide E3. Decide: Mario, 2026-12-02.
+- D-073 (E2-R6, caducidad): una reserva con `ahora >= expiraEn` está caducada (a las 09:20:00 ya lo está). Desbloquearla devuelve `RESERVA_CADUCADA` y no cuenta para `PRESTAMO_ACTIVO`. El estado del vehículo solo vuelve a `DISPONIBLE` cuando se ejecuta el proceso de mantenimiento; hasta entonces otro usuario recibe `VEHICULO_NO_DISPONIBLE`. El proceso es `POST /mantenimiento/ejecutar` con `X-Reloj` y devuelve 200. Antes del mantenimiento, u1 recibe `RESERVA_CADUCADA` cada vez que intenta desbloquear. El reintento después del mantenimiento queda como hueco. En pantalla, el aviso de reserva desaparece y al pulsar Desbloquear sale `RESERVA_CADUCADA`. Decide: Mario, 2026-12-02.
+- D-074 (E2-R7 a R9, devolver): un préstamo inexistente o ya `FINALIZADO` devuelve 404 `NO_ENCONTRADO` (como D-003). Sin `estacionId` en el cuerpo, 422 `PARAMETRO_INVALIDO` (D-001). Una estación inexistente (ST-99) devuelve 409 `ESTACION_NO_OPERATIVA`. Si fallan varias, el orden es R7, R8, R9. Decide: Mario, 2026-12-02.
+- D-075 (E2-R10, minutos): `minutos` es el redondeo hacia arriba de la duración real; con duración 0, `minutos = 0` y con 1 segundo, `minutos = 1`. Decide: Mario, 2026-12-02.
+- D-076 (E2-R11, mínimo 0): la batería final es `max(0, batería - ⌊minutos/3⌋)`. Decide: Mario, 2026-12-02.
+- D-077 (E2-R12, exceso): `excedido = true` solo si la duración supera 240 min; con exactamente 240 min no se marca. El proceso de mantenimiento marca cada préstamo una sola vez (idempotente). Decide: Mario, 2026-12-02.
+- D-078 (E2, flujo sin regla): el selector de estaciones al devolver, la cuenta atrás de la reserva y la consulta del préstamo en curso no entran en los requisitos de E2 y se anotan en `docs/trabajo/dependencias.md` (D-014). El selector lista las estaciones activas; una llena da `ESTACION_LLENA` al devolver. Decide: Mario, 2026-12-02.
 - D-050 (préstamos excedidos de u3 en el seed): los dos préstamos excedidos de u3 (2 y 20 de noviembre de 2026) son con B-001, desde y hacia ST-01, devueltos a las 12:00 Europe/Madrid; el bloqueo termina el 27-nov a las 12:00. Decide: Izan, 2026-12-02.
 
 ## Pendientes
 
 - D-002 (tipo de bono en E3): el tipo de bono se llama `BASICO` o `BONO_BASICO` (PROPUESTA). Decide: pendiente.
-- D-004 (precedencia a las 22:05 en E2): al desbloquear P-018 con 19 % a las 22:05, gana `FUERA_DE_SERVICIO` sobre `BATERIA_INSUFICIENTE` (PROPUESTA). Decide: pendiente.
 
 ## Numeración
 
