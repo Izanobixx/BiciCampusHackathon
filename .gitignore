@@ -16,6 +16,3 @@ apps/api/data/
 .claude/settings.local.json
 .claude/scratchpad/
 .claude/.estado/
-
-/docs/borradores/construccion.md 
-
