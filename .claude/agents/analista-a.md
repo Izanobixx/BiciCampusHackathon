@@ -47,8 +47,8 @@ analista: A, ID: E2, reloj base: 2026-12-01 09:10 Europe/Madrid
 
 | id | regla | actor | dado | cuando | status | code | efectos | parametros | decision |
 |---|---|---|---|---|---|---|---|---|---|
-| A-01 | E2-R5 | u1 | P-018 DISPONIBLE, batería 19 | POST /api/vehiculos/P-018/reservar | 409 | BATERIA_INSUFICIENTE | P-018 sigue DISPONIBLE | bateria_min=20 | D-001, D-005 |
-| A-02 | E2-R3 | u3 | B-001 DISPONIBLE, bloqueo de u3 terminado el 27-nov | POST /api/vehiculos/B-001/reservar | 201 | - | B-001 pasa a RESERVADO | bloqueo_dias=7 | D-050 |
+| A-01 | E2-R5 | u1 | P-018 DISPONIBLE, batería 19 | POST /api/vehiculos/P-018/reservar | 409 | BATERIA_INSUFICIENTE | P-018 sigue DISPONIBLE | bateria_min=20 | D-005 |
+| A-02 | E2-R3 | u3 | B-001 DISPONIBLE, bloqueo de u3 terminado el 27-nov | POST /api/vehiculos/B-001/reservar | 201 | - | B-001 pasa a RESERVADO | bloqueo_dias=7 | - |
 
 ## Huecos
 HUECOS: SÍ (1)

@@ -63,9 +63,9 @@ analista: B, ID: E2, reloj base: 2026-12-01 09:10 Europe/Madrid
 
 | id | regla | actor | dado | cuando | status | code | efectos | parametros | decision |
 |---|---|---|---|---|---|---|---|---|---|
-| B-01 | E2-R5 | u1 | P-018 DISPONIBLE, batería 19 | POST /api/vehiculos/P-018/desbloquear | 409 | BATERIA_INSUFICIENTE | P-018 sigue DISPONIBLE | bateria_min=20 | D-001, D-005 |
+| B-01 | E2-R5 | u1 | P-018 DISPONIBLE, batería 19 | POST /api/vehiculos/P-018/desbloquear | 409 | BATERIA_INSUFICIENTE | P-018 sigue DISPONIBLE | bateria_min=20 | D-005 |
 | B-02 | E2-R5 | u1 | P-017 DISPONIBLE, batería 20 (límite) | POST /api/vehiculos/P-017/desbloquear | 201 | - | P-017 pasa a EN_USO | bateria_min=20 | D-005 |
-| B-03 | E2-R1 | u1 | reloj 22:05; B-003 DISPONIBLE | POST /api/vehiculos/B-003/desbloquear | 409 | FUERA_DE_SERVICIO | B-003 sigue DISPONIBLE | hora_cierre=22:00 | D-001 |
+| B-03 | E2-R1 | u1 | reloj 22:05; B-003 DISPONIBLE | POST /api/vehiculos/B-003/desbloquear | 409 | FUERA_DE_SERVICIO | B-003 sigue DISPONIBLE | hora_cierre=22:00 | - |
 
 ## Huecos
 HUECOS: SÍ (1)
@@ -83,7 +83,7 @@ HUECOS: SÍ (1)
 - Tu entregable es el fichero. El mensaje final es un resumen y no copia su contenido.
 
 ## Hecho cuando
-Cada regla tiene al menos una fila o un hueco, existe la línea HUECOS:, cada fila de la tabla de ejemplos de la épica aparece como caso y, en un CR, existe la línea ALCANCE:.
+Cada regla tiene al menos una fila o un hueco, existe la línea HUECOS:, cada ejemplo de la épica, venga en tabla o en viñetas, aparece como caso y, en un CR, existe la línea ALCANCE:.
 
 ## Mensaje final
 <formato_final>

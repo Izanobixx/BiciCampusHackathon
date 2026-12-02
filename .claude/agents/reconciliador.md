@@ -6,7 +6,6 @@ model: haiku
 effort: low
 maxTurns: 8
 omitClaudeMd: true
-skills: [formato-analisis]
 ---
 
 ## Misión
