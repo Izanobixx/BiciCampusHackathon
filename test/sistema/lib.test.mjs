@@ -131,3 +131,40 @@ test('sello de un change ignora tasks.md pero no su spec.md', () => {
   escribir(d, `${c}/specs/a/spec.md`, '#### Scenario: [US-1] Otro\n');
   assert.equal(lib.estadoSello(c), 'ROTO');
 });
+
+const CR_TABLA = `---
+title: Zonas
+---
+| # | Regla | Afecta a | Código de error |
+|---|---|---|---|
+| C1 | Nueva entidad \`Zona\` | nueva | — |
+| **C2** | Devolución libre | E2 R8–R9 | \`DEVOLUCION_LIBRE_NO_PERMITIDA\` |
+| C3 | Catálogo y reservas | E1 R2-R3, E2 R2 | \`VEHICULO_NO_DISPONIBLE\` |
+| C4 | Recargo | E3 R3 a R4 | - |
+| C5 | Límite | E2 | \`DEVOLUCION_LIBRE_BLOQUEADA\` |
+`;
+
+test('parsear: CR con ids Cn y columna "Afecta a" con rangos', () => {
+  const e = lib.parsear('CR1', CR_TABLA);
+  assert.deepEqual(e.reglas.map((r) => r.id), ['CR1-C1', 'CR1-C2', 'CR1-C3', 'CR1-C4', 'CR1-C5']);
+  assert.deepEqual(e.reglas.map((r) => r.afecta), [[], ['E2-R8', 'E2-R9'], ['E1-R2', 'E1-R3', 'E2-R2'], ['E3-R3', 'E3-R4'], []]);
+  assert.deepEqual(e.reglas[1].codes, ['DEVOLUCION_LIBRE_NO_PERMITIDA']);
+});
+
+test('parsear: Cn solo se acepta en documentos CR', () => {
+  assert.deepEqual(lib.parsear('E1', CR_TABLA).reglas, []);
+});
+
+test('expandirAfecta: raya, guion, "a" y listas', () => {
+  assert.deepEqual(lib.expandirAfecta('E2 R8–R9'), ['E2-R8', 'E2-R9']);
+  assert.deepEqual(lib.expandirAfecta('E2 R8—R10'), ['E2-R8', 'E2-R9', 'E2-R10']);
+  assert.deepEqual(lib.expandirAfecta('E1 R5'), ['E1-R5']);
+  assert.deepEqual(lib.expandirAfecta('nueva'), []);
+});
+
+test('parsear: reglas como lista numerada en la sección Reglas', () => {
+  const md = '## Lo que pide\n\n1. esto no es regla\n\n## Reglas\n\n1. Devuelve `NO_ES_TITULAR` si no es el titular.\n2. Formato UTF-8.\n\n## Ejemplos\n\n1. tampoco\n';
+  const e = lib.parsear('E5', md);
+  assert.deepEqual(e.reglas.map((r) => r.id), ['E5-R1', 'E5-R2']);
+  assert.deepEqual(e.reglas[0].codes, ['NO_ES_TITULAR']);
+});
