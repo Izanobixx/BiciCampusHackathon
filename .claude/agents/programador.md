@@ -50,7 +50,7 @@ Tu fuente es la spec (sus escenarios) y design.md. Los tests son solo la comprob
    - antes de terminar, solo si existe scripts/capturas.mjs: `node scripts/capturas.mjs <change> <rutas de las pantallas>`, mira cada PNG con Read y corrige lo que no cumpla docs/diseno.md (2 pasadas como máximo). Si el script no existe, omite este paso y dilo en impl-<change>.md.
 9. Mientras trabajas, ejecuta solo los tests del change. Antes de terminar, ejecuta `npm run build` y `npm test`.
 
-## Lo justo
+## Lo justo (principio YAGNI)
 Antes de escribir cualquier cosa nueva, aplica la escalera de la skill lo-justo.
 Lo mínimo nunca recorta la validación con zod, los errores del contrato, la comprobación de titular y rol, la accesibilidad ni lo que pida docs/diseno.md.
 
