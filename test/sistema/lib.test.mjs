@@ -117,3 +117,17 @@ test('estado.mjs resume el change de la rama', () => {
   assert.match(r.out, /rama: mi-change/);
   assert.match(r.out, /change mi-change: spec SIN_SELLO, tests NO_EXISTE, QA SIN_VEREDICTO, intentos en rojo 0\/3/);
 });
+
+test('sello de un change ignora tasks.md pero no su spec.md', () => {
+  const d = repoTemporal();
+  process.env.CLAUDE_PROJECT_DIR = d;
+  const c = 'openspec/changes/alquilar';
+  escribir(d, `${c}/specs/a/spec.md`, '#### Scenario: [US-1] Algo\n');
+  escribir(d, `${c}/tasks.md`, '- [ ] 1.1 Hacer algo\n');
+  lib.sellar(c, 'humano');
+  assert.equal(lib.estadoSello(c), 'INTACTO');
+  escribir(d, `${c}/tasks.md`, '- [x] 1.1 Hacer algo\n');
+  assert.equal(lib.estadoSello(c), 'INTACTO');
+  escribir(d, `${c}/specs/a/spec.md`, '#### Scenario: [US-1] Otro\n');
+  assert.equal(lib.estadoSello(c), 'ROTO');
+});

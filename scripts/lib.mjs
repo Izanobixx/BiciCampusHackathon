@@ -49,8 +49,12 @@ export function ficheros(ruta) {
   return salida.sort(cmp);
 }
 
+// tasks.md de un change lo marca el orquestador tras la revisión: no es parte de lo aprobado.
+const RE_TASKS = new RegExp(`^${RUTAS.changes}/[^/]+/tasks\\.md$`);
+
 export function hashRuta(ruta) {
-  const fs = ficheros(ruta);
+  const esCarpeta = existsSync(abs(ruta)) && statSync(abs(ruta)).isDirectory();
+  const fs = ficheros(ruta).filter((f) => !(esCarpeta && RE_TASKS.test(f)));
   if (!fs.length) return null;
   const h = createHash('sha256');
   for (const f of fs) {
