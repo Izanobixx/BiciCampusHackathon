@@ -19,7 +19,7 @@ const ESTACIONES: Estacion[] = [
       pat("003", 100), pat("004", 80), pat("005", 56), bici("011"), bici("012"), bici("013")] },
   { id: "ST-03", nombre: "Biblioteca Central", capacidad: 12, vehiculos: [] },
   { id: "ST-04", nombre: "Escuela de Informática", capacidad: 12,
-    vehiculos: [bici("014"), bici("015"), averiado("060"), pat("017", 60), pat("018", 19, true), bici("016"), pat("019", 44)] },
+    vehiculos: [bici("014"), bici("015"), averiado("060"), pat("017", 20), pat("018", 19, true), bici("016"), pat("019", 44)] },
 ];
 
 /** Una sola cifra por estación: libres, llena o vacía. */
@@ -42,7 +42,7 @@ export function PaginaEstilo() {
           <time className="reloj" dateTime="09:10">09:10</time>
         </div>
         <div className="filtros" role="group" aria-label="Filtros">
-          <button type="button" className="chip" aria-pressed="true">Bici</button>
+          <button type="button" className="chip" aria-pressed="false">Bici</button>
           <button type="button" className="chip" aria-pressed="false">Patinete</button>
           <button type="button" className="chip" aria-pressed="false">20 % o más</button>
         </div>
@@ -72,7 +72,7 @@ export function PaginaEstilo() {
           </div>
           <div className="hoja" role="dialog" aria-labelledby="titulo-hoja">
             <h3 id="titulo-hoja" className="hoja-titulo">Patinete <span className="id">{RESERVA}</span></h3>
-            <p>Batería <span className="cifra">60 %</span>. Dock 4 de {FICHA.nombre}.</p>
+            <p>Batería <span className="cifra">20 %</span>. Dock 4 de {FICHA.nombre}.</p>
             <button type="button" className="boton">Reservar {RESERVA}</button>
           </div>
         </section>
