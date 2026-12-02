@@ -131,7 +131,7 @@ export function estadoQA(change) {
   const sello = leerJSON(rutaSelloQA(change), null);
   if (!existsSync(f) || !sello) return 'SIN_VEREDICTO';
   const txt = readFileSync(f, 'utf8');
-  if (sha256(txt) !== sello.sha256) return 'ALTERADO';
+  if (sha256(txt) !== sello.contenido) return 'ALTERADO';
   const m = txt.split(/\r?\n/).map((l) => RE_VEREDICTO.exec(l)).filter(Boolean).pop();
   if (!m) return 'SIN_VEREDICTO';
   return { estado: m[1], vigente: sello.diff === hashDiff() };
