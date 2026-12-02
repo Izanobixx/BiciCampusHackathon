@@ -24,7 +24,7 @@ for (const id of IDS_WIKI) {
   }
   if (!existsSync(destino)) continue;
   const e = parsear(id, readFileSync(destino, 'utf8'));
-  contrato[id] = { titulo: e.titulo, prioridad: e.prioridad, reglas: e.reglas.map(({ id, texto, codes }) => ({ id, texto, codes })) };
+  contrato[id] = { titulo: e.titulo, prioridad: e.prioridad, reglas: e.reglas.map(({ id, texto, codes, afecta }) => ({ id, texto, codes, afecta })) };
   for (const r of e.reglas) r.codes.forEach((c) => catalogo.add(c));
   if (!(id in previo)) console.log(`NUEVA: ${id} (${e.reglas.length} reglas)`);
   if (!e.reglas.length) console.error(`AVISO: ${id} tiene 0 reglas`);
