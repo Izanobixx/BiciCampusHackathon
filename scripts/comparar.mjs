@@ -2,9 +2,9 @@
 // Compara los análisis A y B regla a regla y calcula el embudo.
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { abs, escribirJSON } from './lib.mjs';
+import { abs, escribirJSON, leerJSON } from './lib.mjs';
 import { RUTAS } from './rutas.mjs';
-import { agrupar, codesConocidos, codesDeFila, decisiones, decisionesCitadas, firma, leer, leerAnalisis, rutaAnalisis } from './analisis.mjs';
+import { agrupar, claveRegla, codesConocidos, codesDeFila, decisiones, decisionesCitadas, firmaContenida, leer, leerAnalisis, rutaAnalisis } from './analisis.mjs';
 
 const args = process.argv.slice(2);
 const id = args.find((a) => !a.startsWith('--'));
@@ -26,17 +26,45 @@ const ga = agrupar(A.filas);
 const gb = agrupar(B.filas);
 const dec = decisiones();
 
-const conjunto = (filas = []) => [...new Set(filas.map(firma))].sort().join('\u0002');
-const cita = (filas = []) => filas.some((f) => decisionesCitadas(f).some((d) => dec.ids.has(d)));
+const citadas = (f) => decisionesCitadas(f).some((d) => dec.ids.has(d));
+const ids = (fs = []) => fs.map((f) => f.id);
 
-const capas = {};
-const reglas = [...new Set([...ga.keys(), ...gb.keys()])].sort();
-for (const r of reglas) {
-  if (ligero) capas[r] = 'ligero';
-  else if (conjunto(ga.get(r)) === conjunto(gb.get(r))) capas[r] = 'exacta';
-  else if (cita(ga.get(r)) || cita(gb.get(r))) capas[r] = 'decidida';
-  else capas[r] = 'difiere';
+for (const [lado, an] of [['A', A], ['B', B]]) {
+  if (ligero && lado === 'A') continue;
+  const c = an.cabecera;
+  if (c.analista !== lado || c.id !== id) console.log(`AVISO: la cabecera de analisis-${id}.${lado}.md no dice "analista: ${lado}, ID: ${id}"`);
+  if (an.hayHuecos === null) console.log(`AVISO: analisis-${id}.${lado}.md no tiene la línea "HUECOS: SÍ (n)" o "HUECOS: NO"`);
 }
+
+// Reglas: las de los análisis y las del contrato de la épica.
+const contrato = leerJSON(RUTAS.contrato, {});
+const delContrato = (contrato[id]?.reglas ?? []).map((r) => claveRegla(id, r.id));
+const reglas = [...new Set([...ga.keys(), ...gb.keys(), ...delContrato])].sort();
+
+// Capa por regla: exacta, decidida, difiere o ligero. Guarda las filas elegidas y las de A y B.
+const detalle = {};
+for (const r of reglas) {
+  const a = ga.get(r) ?? [];
+  const b = gb.get(r) ?? [];
+  let capa;
+  let elegidas;
+  if (ligero) {
+    capa = 'ligero';
+    elegidas = b;
+  } else if (firmaContenida(a, b)) {
+    capa = 'exacta';
+    elegidas = b;
+  } else if ([...a, ...b].some(citadas)) {
+    capa = 'decidida';
+    elegidas = [...a, ...b].filter(citadas);
+  } else {
+    capa = 'difiere';
+    elegidas = [];
+  }
+  detalle[r] = { capa, elegidas: ids(elegidas), a: ids(a), b: ids(b) };
+}
+const capas = Object.fromEntries(Object.entries(detalle).map(([r, d]) => [r, d.capa]));
+const sinFilas = ligero ? reglas.filter((r) => !detalle[r].b.length) : [];
 
 const conocidos = codesConocidos(dec);
 const inventados = [
@@ -58,7 +86,8 @@ const embudo = {
   difiere: di,
   ligero: li,
   codesInventados: inventados,
-  capas,
+  huecosLigero: sinFilas,
+  reglas: detalle,
 };
 escribirJSON(`${RUTAS.trabajo}/embudo-${id}.json`, embudo);
 
@@ -67,6 +96,6 @@ mkdirSync(dirname(csv), { recursive: true });
 if (!existsSync(csv)) writeFileSync(csv, 'fecha,epica,modo,reglas,exactas,decididas,reconciliador,ligero,codes_inventados\n');
 appendFileSync(csv, [embudo.fecha, id, embudo.modo, total, ex, de, di, li, inventados.length].join(',') + '\n');
 
-if (ligero) console.log(`modo ligero: ${li} reglas solo con B`);
+if (ligero) console.log(`modo ligero: ${li} reglas solo con B, ${sinFilas.length} sin filas (hueco)`);
 console.log(`exactas ${pct(ex)} %, ya decididas ${pct(de)} %, al reconciliador ${di} (${pct(di)} %), codes inventados ${inventados.length}`);
 if (inventados.length) console.log(`codes inventados: ${inventados.join(', ')}`);

@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { abs, filasRegla, leerJSON } from './lib.mjs';
 import { RUTAS } from './rutas.mjs';
-import { COLUMNAS, agrupar, claveRegla, decisiones, decisionesCitadas, leer, leerAnalisis, rutaAnalisis } from './analisis.mjs';
+import { COLUMNAS, claveRegla, leer, leerAnalisis, rutaAnalisis } from './analisis.mjs';
 
 const id = process.argv[2];
 if (!id) {
@@ -23,55 +23,48 @@ const mdB = leer(rutaAnalisis(id, 'B'));
 if (mdA === null || mdB === null) fallo('faltan los análisis A o B');
 const A = leerAnalisis(id, mdA);
 const B = leerAnalisis(id, mdB);
-const ga = agrupar(A.filas);
-const gb = agrupar(B.filas);
-const dec = decisiones();
 
-const pendientes = Object.entries(embudo.capas).filter(([, c]) => c === 'difiere').map(([r]) => r);
+const pendientes = Object.entries(embudo.reglas).filter(([, d]) => d.capa === 'difiere').map(([r]) => r);
 const rec = new Map();
 const mdR = leer(`${RUTAS.trabajo}/reconciliacion-${id}.md`);
 if (mdR !== null)
-  for (const f of filasRegla(mdR, ['regla', 'clase', 'usar', 'pregunta']))
-    rec.set(claveRegla(id, f.regla), f);
+  for (const f of filasRegla(mdR, ['regla', 'clase', 'usar', 'pregunta'])) {
+    const r = claveRegla(id, f.regla);
+    if (r && !/^-*$/.test(r) && r !== 'REGLA') rec.set(r, [...(rec.get(r) ?? []), f]);
+  }
 
+const usarDe = (r) => (rec.get(r) ?? []).map((f) => f.usar.replace(/[`*]/g, '').trim()).filter(Boolean);
 const sinFila = pendientes.filter((r) => !rec.has(r));
-const sinUsar = pendientes.filter((r) => rec.has(r) && /^(pendiente)?$/i.test(rec.get(r).usar.trim()));
+const sinUsar = pendientes.filter((r) => rec.has(r) && (!usarDe(r).length || usarDe(r).some((u) => /^pendiente$/i.test(u))));
 if (sinFila.length || sinUsar.length) {
   if (sinFila.length) console.error(`sin fila en reconciliacion-${id}.md: ${sinFila.join(', ')}`);
   if (sinUsar.length) console.error(`usar = PENDIENTE: ${sinUsar.join(', ')}`);
   process.exit(1);
 }
 
+// Filas elegidas por regla. En "difiere", usar = ids de fila separados por coma ("-" o NINGUNA: ninguna).
+const porId = new Map([...A.filas, ...B.filas].map((f) => [f.id, f]));
 const salida = [];
-const poner = (filas = [], origen) => filas.forEach((f) => salida.push({ ...f, origen }));
-for (const [r, capa] of Object.entries(embudo.capas)) {
-  const a = ga.get(r);
-  const b = gb.get(r);
-  if (capa === 'exacta') poner(a, 'A=B');
-  else if (capa === 'ligero') poner(b, 'B (ligero)');
-  else if (capa === 'decidida') {
-    const cita = (fs = []) => fs.some((f) => decisionesCitadas(f).some((d) => dec.ids.has(d)));
-    if (cita(a)) poner(a, 'decidida (A)');
-    else poner(b, 'decidida (B)');
-  } else {
-    const u = rec.get(r).usar.trim().toUpperCase().replace(/\s+/g, '');
-    if (u === 'A') poner(a, 'reconciliada (A)');
-    else if (u === 'B') poner(b, 'reconciliada (B)');
-    else if (u === 'A+B' || u === 'AB') {
-      poner(a, 'reconciliada (A)');
-      poner(b, 'reconciliada (B)');
-    } else if (u !== 'NINGUNA') fallo(`valor de usar no válido para ${r}: ${rec.get(r).usar} (usa A, B, A+B o NINGUNA)`);
+for (const [r, d] of Object.entries(embudo.reglas)) {
+  let elegidas = d.elegidas;
+  if (d.capa === 'difiere') {
+    elegidas = usarDe(r).flatMap((u) => (/^(-|ninguna?)$/i.test(u) ? [] : u.split(/[\s,;]+/).filter(Boolean).map((x) => x.toUpperCase())));
+    const ajenos = elegidas.filter((x) => ![...d.a, ...d.b].includes(x));
+    if (ajenos.length) fallo(`usar de ${r} cita filas que no son de esa regla: ${ajenos.join(', ')}`);
   }
+  for (const x of new Set(elegidas)) salida.push({ ...porId.get(x), origen: x });
 }
 
-const cab = [...COLUMNAS, 'origen'];
+const conAfecta = salida.some((f) => String(f.afecta ?? '').trim());
+const cab = [...COLUMNAS.filter((c) => c !== 'id' && (c !== 'afecta' || conAfecta)), 'origen'];
 const celda = (t) => String(t ?? '').replace(/\|/g, '/').trim();
 const tabla = [
   `| ${cab.join(' | ')} |`,
   `|${cab.map(() => '---').join('|')}|`,
   ...salida.map((f) => `| ${cab.map((c) => celda(f[c])).join(' | ')} |`),
 ];
-const huecos = [...A.huecos.map((h) => `- (A) ${h}`), ...B.huecos.map((h) => `- (B) ${h}`)];
+const sinFilas = (embudo.huecosLigero ?? []).map((r) => `- (B) ${r}: sin filas en el análisis`);
+const huecos = [...A.huecos.map((h) => `- (A) ${h}`), ...B.huecos.map((h) => `- (B) ${h}`), ...sinFilas];
 const md = [
   `# Requisitos ${id}`,
   '',

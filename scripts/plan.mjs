@@ -43,7 +43,6 @@ else
 if (!personas.length) personas.push({ nombre: 'sin-asignar', caps: null, carga: 0 });
 
 // ---- Changes ---------------------------------------------------------------
-const porId = new Map(historias.map((h) => [h.id, h]));
 const changes = new Map();
 for (const h of historias) {
   const c = changes.get(h.change) ?? { nombre: h.change, historias: [], caps: new Set(), deps: new Set(), coste: 0 };
@@ -52,11 +51,12 @@ for (const h of historias) {
   c.coste += coste[h.estimacion] ?? coste.M;
   changes.set(h.change, c);
 }
+const nombres = new Map([...changes.keys()].map((n) => [n.toLowerCase(), n]));
 for (const h of historias)
   for (const d of h.depende) {
-    const o = porId.get(d);
-    if (!o) avisos.push(`${h.id} depende de ${d}, que no existe`);
-    else if (o.change !== h.change) changes.get(h.change).deps.add(o.change);
+    const o = nombres.get(d.toLowerCase());
+    if (!o) avisos.push(`${h.id} depende del change ${d}, que no existe`);
+    else if (o !== h.change) changes.get(h.change).deps.add(o);
   }
 
 // Orden topológico estable; detecta ciclos.

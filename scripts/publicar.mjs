@@ -39,10 +39,32 @@ const cuerpo = (h) =>
   ].join('\n');
 const etiquetas = (h) => ['historia', ...(h.estimacion ? [`estimacion:${h.estimacion}`] : [])];
 
+// Issues abiertas con el mismo título: se saltan, para no duplicar.
+let abiertas = new Set();
+if (publicar) {
+  const l = spawnSync('gh', ['issue', 'list', '--state', 'open', '--limit', '1000', '--json', 'title'], { encoding: 'utf8' });
+  if (l.status !== 0) {
+    console.error(`no se pudo listar las issues abiertas: ${l.stderr || l.error?.message}`);
+    process.exit(1);
+  }
+  try {
+    abiertas = new Set(JSON.parse(l.stdout || '[]').map((i) => i.title));
+  } catch {
+    console.error('respuesta de gh issue list no válida');
+    process.exit(1);
+  }
+}
+let creadas = 0;
+let saltadas = 0;
 for (const h of historias) {
   const titulo = `[${h.id}] ${h.titulo}`;
   if (!publicar) {
     console.log(`ENSAYO: ${titulo} (${etiquetas(h).join(', ')})`);
+    continue;
+  }
+  if (abiertas.has(titulo)) {
+    saltadas++;
+    console.log(`SALTADA (ya hay una issue abierta): ${titulo}`);
     continue;
   }
   const r = spawnSync('gh', ['issue', 'create', '--title', titulo, '--label', etiquetas(h).join(','), '--body-file', '-'], {
@@ -53,6 +75,7 @@ for (const h of historias) {
     console.error(`fallo al crear ${titulo}: ${r.stderr || r.error?.message}`);
     process.exit(1);
   }
+  creadas++;
   console.log(`CREADA: ${titulo} ${r.stdout.trim()}`);
 }
-console.log(publicar ? `${historias.length} issues creadas` : `ENSAYO: ${historias.length} issues, usa --publicar para crearlas`);
+console.log(publicar ? `${creadas} issues creadas, ${saltadas} saltadas` : `ENSAYO: ${historias.length} issues, usa --publicar para crearlas`);
