@@ -33,8 +33,8 @@ Este documento lo leen todos los agentes. Solo lo escribe el orquestador, despu√
 
 ## Pendientes
 
-- D-002 (PROPUESTA) (tipo de bono en E3): el tipo de bono se llama `BASICO` o `BONO_BASICO`. Decide: pendiente.
-- D-004 (PROPUESTA) (precedencia a las 22:05 en E2): al desbloquear P-018 con 19 % a las 22:05, gana `FUERA_DE_SERVICIO` sobre `BATERIA_INSUFICIENTE`. Decide: pendiente.
+- D-002 (tipo de bono en E3): el tipo de bono se llama `BASICO` o `BONO_BASICO` (PROPUESTA). Decide: pendiente.
+- D-004 (precedencia a las 22:05 en E2): al desbloquear P-018 con 19 % a las 22:05, gana `FUERA_DE_SERVICIO` sobre `BATERIA_INSUFICIENTE` (PROPUESTA). Decide: pendiente.
 
 ## Numeraci√≥n
 
