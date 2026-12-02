@@ -23,9 +23,9 @@ Columna por columna:
 - code: UPPER_SNAKE literal de la épica, o "-". Nunca NO_ESPECIFICADO.
 - efectos: "<id> pasa a <ESTADO>", "<id> sigue <ESTADO>", "<campo>=<valor>" (importeCent=150), o "-".
 - parametros: nombre=valor de la lista de abajo, separados por "; ", o "-".
-- decision: las D-xxx vigentes aplicadas, separadas por coma, o "-". Las (PROPUESTA) no cuentan.
-
-Toda celda vacía es "-", nunca un guion largo ni un espacio: comparar.mjs solo trata "-" como vacío.
+- decision: solo las D-xxx vigentes cuyo tema nombra esa regla (D-005 (E1-R6 y E2-R5) en una fila de E2-R5), separadas por coma, o "-". Las generales (D-000, D-001, D-003, D-006, D-013, D-016) no se citan y las (PROPUESTA) no cuentan.
+  Motivo: comparar.mjs marca la regla como decidida si cualquier fila cita una D-xxx vigente, y así se saltaría la reconciliación.
+Toda celda vacía es "-", nunca un guion largo ni un espacio: comparar.mjs solo trata "-" como vacío. Ninguna celda contiene |; escribe 'o' en su lugar.
 
 Nombres de parámetros. Los dos analistas usan los mismos, porque el comparador los compara literalmente:
 hora_apertura=07:00; hora_cierre=22:00; bateria_min=20; reserva_min=10; exceso_min=240; descarga_min_por_punto=3;
