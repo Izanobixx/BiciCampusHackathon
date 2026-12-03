@@ -156,3 +156,9 @@ nav { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: v
 .anillo-trazo { stroke: var(--ambar); stroke-linecap: round; }
 @keyframes entra-reserva { from { opacity: 0; transform: translateY(16px) scale(.96); } }
 .panel > .pildora { justify-self: start; }
+
+/* Panel de flota y cola del operario (e4-web) */
+.indicador { display: grid; gap: 2px; padding: 12px 14px; border-radius: 20px; background: var(--blanco-50); }
+.indicador-valor { font: 700 24px var(--display); }
+.lista-cola { display: grid; gap: 10px; list-style: none; padding: 0; }
+.fila-cola { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-radius: 20px; }

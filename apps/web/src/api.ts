@@ -62,7 +62,34 @@ async function pedir<T>(ruta: string, metodo = "GET", cuerpo?: unknown): Promise
   return datos as T;
 }
 
-export const pedirEstaciones = () => pedir<{ total: number; estaciones: Estacion[] }>("/api/estaciones");
+export type Panel = {
+  disponibilidad: number;
+  vehiculosDisponibles: number;
+  vehiculosOperativos: number;
+  viajesHoy: number;
+  ingresosHoy: number;
+  incidenciasAbiertas: { total: number; grave: number; leve: number };
+  top3: { estacionId: string; nombre: string; salidas: number }[];
+};
+
+export type Incidencia = {
+  id: number;
+  vehiculoId: string;
+  usuarioId: string;
+  tipo: string;
+  gravedad: "GRAVE" | "LEVE";
+  descripcion: string;
+  estado: string;
+  creadaEn: string;
+};
+
+export const pedirPanel = () => pedir<Panel>("/api/panel");
+
+export const pedirIncidencias = () => pedir<{ incidencias: Incidencia[] }>("/api/incidencias");
+
+export const tomarIncidencia = (id: number) => pedir<unknown>(`/api/incidencias/${id}`, "PATCH", { estado: "EN_REPARACION" });
+
+export const pedirEstaciones =() => pedir<{ total: number; estaciones: Estacion[] }>("/api/estaciones");
 
 export const pedirEstacion = (id: string) => pedir<EstacionDetalle>(`/api/estaciones/${encodeURIComponent(id)}`);
 
