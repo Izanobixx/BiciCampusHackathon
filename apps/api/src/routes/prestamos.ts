@@ -2,7 +2,9 @@ import { Router } from "express";
 import { z } from "zod";
 import type { Db } from "../db/conexion.js";
 import { leerEstacion, vehiculosPresentes } from "../db/consultas.js";
+import { gravesSinResolver } from "../db/incidencias-repo.js";
 import * as repo from "../db/prestamos-repo.js";
+import { estadoAlDevolver } from "../domain/incidencias.js";
 import { bateriaTrasViaje, excedidoTrasViaje, minutosViaje, validarDevolucion } from "../domain/prestamos.js";
 import { ErrorNegocio } from "../errors.js";
 
@@ -45,7 +47,16 @@ export function prestamos(db: Db) {
       const minutos = minutosViaje(new Date(p.inicio), now);
       const bateria = bateriaTrasViaje(v?.bateria ?? null, minutos);
       const excedido = excedidoTrasViaje(minutos, p.excedido === 1);
-      repo.finalizarPrestamo(db, { id: p.id, vehiculoId: p.vehiculo_id, destinoId: estacionId, fin: now, excedido, bateria });
+      const estadoVehiculo = estadoAlDevolver(gravesSinResolver(db, p.vehiculo_id));
+      repo.finalizarPrestamo(db, {
+        id: p.id,
+        vehiculoId: p.vehiculo_id,
+        destinoId: estacionId,
+        fin: now,
+        excedido,
+        bateria,
+        estadoVehiculo,
+      });
       return {
         prestamo: {
           id: p.id,
@@ -60,7 +71,7 @@ export function prestamos(db: Db) {
           minutos,
           excedido,
         },
-        vehiculo: { id: p.vehiculo_id, estado: "DISPONIBLE", estacionId, bateria },
+        vehiculo: { id: p.vehiculo_id, estado: estadoVehiculo, estacionId, bateria },
       };
     })();
     res.json(salida);

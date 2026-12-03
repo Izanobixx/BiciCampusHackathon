@@ -1,3 +1,4 @@
+import { negocio } from "../domain/negocio.js";
 import type { Db } from "./conexion.js";
 
 export function hayDuplicada(db: Db, usuarioId: string, vehiculoId: string, tipo: string): boolean {
@@ -60,6 +61,29 @@ export function listarIncidencias(db: Db, estado?: string): FilaIncidencia[] {
 
 export function leerIncidencia(db: Db, n: number): FilaIncidencia | undefined {
   return db.prepare(`SELECT ${columnas} FROM incidencias WHERE id = ?`).get(n) as FilaIncidencia | undefined;
+}
+
+export function gravesSinResolver(db: Db, vehiculoId: string): number {
+  const f = db
+    .prepare(
+      "SELECT COUNT(*) AS n FROM incidencias WHERE vehiculo_id = ? AND gravedad = 'GRAVE' AND estado IN ('ABIERTA','EN_REPARACION')",
+    )
+    .get(vehiculoId) as { n: number };
+  return f.n;
+}
+
+export function gravesDeUsuarioSobre(db: Db, usuarioId: string, vehiculoId: string): { creada: string }[] {
+  return db
+    .prepare("SELECT creada FROM incidencias WHERE usuario_id = ? AND vehiculo_id = ? AND gravedad = 'GRAVE'")
+    .all(usuarioId, vehiculoId) as { creada: string }[];
+}
+
+export function liberarVehiculo(db: Db, id: string): void {
+  db.prepare("UPDATE vehiculos SET estado = 'DISPONIBLE' WHERE id = ? AND estado = 'AVERIADO'").run(id);
+}
+
+export function recargarBateria(db: Db, id: string): void {
+  db.prepare("UPDATE vehiculos SET bateria = ? WHERE id = ? AND id LIKE 'P-%'").run(negocio.bateriaCompletaPct, id);
 }
 
 export function cambiarEstado(db: Db, n: number, estado: string): void {

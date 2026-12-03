@@ -16,11 +16,3 @@ export function calcularImporte(
 ): { importeCent: number; recargoCent: number } {
   return { importeCent: 0, recargoCent: 0 };
 }
-
-/** E4-R5 la implementa. Por defecto el vehículo queda DISPONIBLE. */
-export function estadoAlDevolver(
-  _vehiculo: unknown,
-  _incidenciasGravesAbiertas: number,
-): "DISPONIBLE" | "AVERIADO" {
-  return "DISPONIBLE";
-}

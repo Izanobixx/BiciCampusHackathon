@@ -32,7 +32,15 @@ export function leerPrestamo(db: Db, id: number): PrestamoFila | undefined {
 
 export function finalizarPrestamo(
   db: Db,
-  p: { id: number; vehiculoId: string; destinoId: string; fin: Date; excedido: boolean; bateria: number | null },
+  p: {
+    id: number;
+    vehiculoId: string;
+    destinoId: string;
+    fin: Date;
+    excedido: boolean;
+    bateria: number | null;
+    estadoVehiculo: "DISPONIBLE" | "AVERIADO";
+  },
 ) {
   db.prepare("UPDATE prestamos SET estado = 'FINALIZADO', fin = ?, destino_id = ?, excedido = ? WHERE id = ?").run(
     p.fin.toISOString(),
@@ -40,7 +48,8 @@ export function finalizarPrestamo(
     p.excedido ? 1 : 0,
     p.id,
   );
-  db.prepare("UPDATE vehiculos SET estado = 'DISPONIBLE', estacion_id = ?, bateria = ? WHERE id = ?").run(
+  db.prepare("UPDATE vehiculos SET estado = ?, estacion_id = ?, bateria = ? WHERE id = ?").run(
+    p.estadoVehiculo,
     p.destinoId,
     p.bateria,
     p.vehiculoId,
