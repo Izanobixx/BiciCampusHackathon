@@ -6,7 +6,7 @@ los sellos de docs/aprobaciones guardan UTC (una hora menos).
 
 Cómo se lee cada cadena: épica y regla, historia y criterio de aceptación (CA), requisito de la spec, título del test
 (idéntico al escenario de la spec) y commits. Un mismo código de regla, por ejemplo [E1-R1], aparece en la historia, en la
-spec y en el título del test, y esa coincidencia es lo que comprueba el panel (395 de 397 escenarios con test de título
+spec y en el título del test, y esa coincidencia es lo que comprueba el panel (623 de 625 escenarios con test de título
 idéntico, ver docs/evidencias/panel.md).
 
 ## E1, Estaciones y flota: E1-R1
@@ -107,7 +107,7 @@ Cuando falta algo en la spec, el sistema para y una persona decide; el código n
 
 Fuente: docs/evidencias/panel.md, generado con node scripts/panel.mjs.
 
-- Escenarios en las specs: 397.
-- Tests con título C4: 490.
-- Tests cuyo título coincide con un escenario de spec: 395 (99 % de los escenarios).
+- Escenarios en las specs: 625.
+- Tests con título C4: 625.
+- Tests cuyo título coincide con un escenario de spec: 623 (100 % de los escenarios).
 - Tests aún pendientes de rellenar: 0.

@@ -110,12 +110,24 @@ ejecutaron dos: Izan Pinto Fortea y Sergasgr (Sergio).
 
 | dato | Izan Pinto Fortea | Sergasgr |
 |---|---|---|
-| Commits del 2026-12-03 (git log, autor) | 96 | 96 |
-| Sellos vigentes en docs/aprobaciones (campo "por") | 26 | 30 |
+| Sellos vigentes en docs/aprobaciones (campo "por"; 62 en total) | 29 | 33 |
 
-Además, 15 commits del mismo día llevan el autor Sergio Graciá y son todos merges de PR; [PENDIENTE] confirmar que es la
-misma persona que Sergasgr. Enric tiene 1 commit, la aprobación de la PUERTA 1 de CR1 (ac43140, 03:58), y la parte de
-Mario, Enric y Jaume en las puertas la cubrieron esas dos personas. Consecuencias que se ven en el repo: decisiones de
+Commits por autor, histórico completo (git shortlog -sn, rama main, hasta el 2026-12-03):
+
+| autor | commits |
+|---|---|
+| Izan Pinto Fortea | 148 |
+| Sergasgr | 137 |
+| Sergio Graciá | 24 |
+| Mario Merino Martín | 14 |
+| Enric Hernández Minaya | 6 |
+| Jaume / jaumehzm | 8 (5 + 3) |
+
+Nota: Jaume y jaumehzm son la misma persona (mismo correo en git shortlog -sne). El autor Sergio Graciá usa el correo
+noreply de GitHub de la cuenta Sergasgr, así que probablemente es la misma persona que Sergasgr (24 commits, todos
+merges de PR); [PENDIENTE] confirmación del equipo. Enric tiene 6 commits, entre ellos la aprobación de la PUERTA 1 de CR1
+(ac43140, 03:58). La parte de
+Mario, Enric y Jaume en las puertas la cubrieron sobre todo esas dos personas. Consecuencias que se ven en el repo: decisiones de
 los bloques de otras personas escritas con la anotación "usado por ausencia de Enric", y el sello de Enric de
 requisitos-CR1.md que no coincidía con el fichero y se selló de nuevo (d2b9e91). Si la regla "sella alguien distinto de
 quien lanzó" se cumplió en cada puerta: [PENDIENTE] comprobación completa, solo se ha mirado en las cadenas de
@@ -134,8 +146,8 @@ Solo una persona decide, y lo impone el sistema, no la costumbre.
 - Los merges son humanos: la guardia prohíbe a todos los agentes, también al orquestador, el merge de PR y el push a main
   ("Bash prohibido para todos" en guardias.test.mjs). Las PR las fusiona una persona.
 - La decisión sobre un CR es humana. /cambio calcula el impacto y pausa lo afectado, pero qué se construye y qué se deja
-  fuera lo decide una persona: el recorte de cr1-recargo-libre fue una decisión de las 14:00 del día 3 (ver
-  docs/evidencias/cambios-requisitos.md).
+  fuera lo decide una persona: cr1-recargo-libre se pospuso a las 14:00 del día 3 y después se construyó y archivó
+  (ver docs/evidencias/cambios-requisitos.md).
 - Las decisiones de negocio de decisiones.md se registran después de que responda una persona; las marcadas
   (PROPUESTA) no están decididas.
 

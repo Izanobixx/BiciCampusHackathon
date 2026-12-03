@@ -172,7 +172,19 @@ rama.
 
 ## Qué más cambiaríamos
 
-- Sellos: 16 de los 56 sellos de docs/aprobaciones aparecen ROTOS en node scripts/panel.mjs (40 intactos). La mayoría
-  son ficheros de docs/trabajo editados después de sellar. Hay que decidir si cada uno se vuelve a sellar o se acepta.
+- Sellos: hay 62 sellos en docs/aprobaciones; cuántos están intactos y cuántos rotos es [PENDIENTE] (ver la carencia
+  sobre el hash y los saltos de línea en la sección siguiente). Los ficheros de docs/trabajo editados después de sellar
+  hay que volver a sellarlos o aceptarlos.
 - Skill durante un CR: la medición de CR1 marca INCUMPLIDO (c2124be cambió diseno-bicicampus con el CR abierto). La
   regla existe pero nada la impide; hoy solo la detecta medir.mjs a posteriori.
+
+## Carencias conocidas al cerrar
+
+- CR2 está analizado y planificado (11 changes) pero sin construir.
+- e3-cuenta (E3-R8 y E3-R9) está sin construir.
+- El CSV de E5 sale con columnas vacías (solo se rellenan codigo, vehiculo y fin).
+- E4-R11 devuelve a DISPONIBLE, sin estación, un vehículo resuelto que estaba en zona.
+- La regla "sella alguien distinto de quien lanzó" no la comprueba ningún script.
+- La guardia y al-terminar viven en settings.local.json, que no está versionado (hay que copiar settings.local.example.json).
+- En Windows fallan 3 tests de al-terminar porque spawnSync('npx') no usa shell.
+- Los sellos se calculan sobre los bytes crudos y en Windows, con core.autocrlf, salen ROTOS aunque el contenido no haya cambiado (lib.mjs debería normalizar los saltos de línea antes del hash).

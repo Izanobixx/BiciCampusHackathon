@@ -42,11 +42,15 @@ y la suma de minutos no es tiempo de reloj. La columna historias sale de docs/tr
 | e4-web | 2026-12-03 14:07 | 2026-12-03 14:31 | 23,7 | 1 | 23,7 |
 | e4-efectos | 2026-12-03 14:15 | 2026-12-03 14:53 | 37,3 | 5 | 7,5 |
 | e3-tarifas | 2026-12-03 14:35 | 2026-12-03 14:43 | 8,1 | 9 | 0,9 |
+| cr1-devolucion-libre | 2026-12-03 14:56 | 2026-12-03 15:21 | 25,4 | 24 | 1,1 |
+| cr1-recargo-libre | 2026-12-03 15:44 | 2026-12-03 16:04 | 19,8 | 5 | 4,0 |
+| e3-bonos | 2026-12-03 15:47 | 2026-12-03 16:14 | 27,1 | 3 | 9,0 |
 
-- 17 changes construidos y medidos; 441,5 minutos en total (coincide con la fila construccion del panel).
-- Sin nucleo (el único del día 2), 16 changes de épica: 393,9 minutos, una media de 24,6 por change, con un mínimo de
+- 20 changes construidos y medidos; 513,8 minutos en total (coincide con la fila construccion del panel).
+- Sin nucleo (el único del día 2), 19 changes: 466,2 minutos, una media de 24,5 por change, con un mínimo de
   8,1 (e3-tarifas) y un máximo de 52,3 (e2-reservar).
-- Esos 16 changes cubren 72 historias: 5,5 minutos de construcción por historia de media (393,9 entre 72).
+- Esos 19 changes cubren 104 historias (72 de las épicas y 32 de CR1 y E3-bonos: 24 + 5 + 3): 4,5 minutos de
+  construcción por historia de media (466,2 entre 104). Los 3 de e3-bonos están en historias-E3.md.
 - e3-tarifas es el caso que más se aleja: 9 historias en 8,1 minutos. Su intervalo empieza a las 14:35, después de sellada
   su spec (12:32, docs/aprobaciones/openspec__changes__e3-tarifas.json), y lo que pasó entre medias no está medido.
 - Otras fases (medicion.csv): requisitos 81,7 minutos en total, planificar 73,4 y cambio 1085,5 (CR1 1056,8, que incluye

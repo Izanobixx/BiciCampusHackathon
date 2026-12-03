@@ -120,7 +120,7 @@ CR1 (docs/trabajo/historias-CR1.md y plan-CR1.md, sellados el día 3 a las 12:40
 | change | ola | historias | coste | carril | estado |
 |---|---|---|---|---|---|
 | cr1-devolucion-libre | 0 | 24 (US-119 a US-134 NUEVA, y US-2, US-3, US-5, US-6, US-8, US-23, US-34, US-35 MODIFICADA) | 39 | Enric | fusionado |
-| cr1-recargo-libre | 1 | 5 (US-135 y US-136 NUEVA, y US-44, US-45, US-46 MODIFICADA) | 7 | Izan | recortado |
+| cr1-recargo-libre | 1 | 5 (US-135 y US-136 NUEVA, y US-44, US-45, US-46 MODIFICADA) | 7 | Izan | fusionado y archivado |
 
 CR2 (docs/trabajo/historias-CR2.md y plan-CR2.md, sellados el día 3 a las 10:44): 19 historias NUEVA (US-100 a US-118) en
 10 changes, uno por ola: cr2-generar, cr2-generar-vehiculos, cr2-cancelar, cr2-prioridad, cr2-tomar,
@@ -138,7 +138,7 @@ impacto-cr.mjs y lib.mjs, rellena las 11 reglas de CR2 en contrato.json y añade
 test/sistema/lib.test.mjs. /cambio CR2 se lanzó a las 10:17, justo después. Es el segundo ajuste del mismo tipo: el
 primero fue el formato real de CR1 (commit 53db151, PR 8, día 2 a las 18:35).
 
-## Qué se construyó y qué se recortó
+## Qué se construyó y qué queda sin construir
 
 - Construido y fusionado: cr1-devolucion-libre (24 historias, coste estimado 39). Estado final según git y los informes:
   - Spec: c9b6285 (spec) y 8c8ce1f y f8cca77 (spec sellada por Izan). 7 requisitos MODIFIED y 17 ADDED (cifra del
@@ -152,11 +152,11 @@ primero fue el formato real de CR1 (commit 53db151, PR 8, día 2 a las 18:35).
     quedó resuelto; el informe lista 4 hallazgos BAJA.
   - Integración: PR 151, fusionada el 2026-12-03 a las 14:40 UTC (15:40 Madrid), merge 3224bc2. El change se archivó en
     la PR 152 (f07f9b0).
-- Recortado: cr1-recargo-libre (5 historias, coste estimado 7, depende de cr1-devolucion-libre). Cubre CR1-C5 y el delta
-  de E3-R3 y E3-R4 (el recargo de 100 céntimos que no se descuenta con bono ni cuenta para el tope; D-053 y D-065).
-  Motivo del recorte (dado por el equipo; el repo no lo guarda en decisiones.md, en el plan ni en un commit): "Decisión
-  de las 14:00 por tiempo: depende de cr1-devolucion-libre y del cobro de E3; se priorizó construir la parte principal
-  del CR1. Queda planificado por el sistema (historias y plan sellados)."
+- Construido, fusionado y archivado: cr1-recargo-libre (5 historias, coste estimado 7, depende de
+  cr1-devolucion-libre). Cubre CR1-C5 y el delta de E3-R3 y E3-R4 (el recargo de 100 céntimos que no se descuenta con
+  bono ni cuenta para el tope; D-053 y D-065). Se pospuso a las 14:00 y se construyó después: spec 15:47 (1d5374a), PUERTA 3
+  de Sergas (40244a4), código, tests y QA APROBADO (90c9c87, 15:55), PR 154 fusionada a las 16:01 y archivado a las 16:04
+  (58ed0ab). medicion.csv: 19,8 minutos, de las 15:44 a las 16:04.
 - Sin construir de CR2: los 10 changes cr2-* siguen solo en el plan sellado.
 
 ## Hallazgos de la medición automática
