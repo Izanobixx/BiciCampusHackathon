@@ -92,6 +92,11 @@ export function transicionValida(de: EstadoIncidencia, a: EstadoIncidencia): voi
   if (!ok) throw new ErrorNegocio("TRANSICION_INVALIDA", `No se puede pasar de ${de} a ${a}`);
 }
 
+// [E4-R5]
+export function estadoTrasGrave(estado: string): string {
+  return estado === "EN_USO" ? estado : "AVERIADO";
+}
+
 // [E4-R8]
 export function exigirOperario(rol: string | undefined): void {
   if (rol !== "OPERARIO") throw new ErrorNegocio("ROL_NO_AUTORIZADO", "Solo un operario puede gestionar la cola");
