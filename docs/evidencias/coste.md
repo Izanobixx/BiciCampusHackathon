@@ -77,7 +77,7 @@ hackathon es de 50 $ por máquina. Solo se ha podido ejecutar en la máquina de 
 |---|---|---|---|---|---|
 | P1 Jaume | Jaume | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
 | P2 Sergio | Sergasgr | 46,14 | 92 % | 25 (budget.js) | dashboard de la consola de Anthropic, 3 dic 16:06, total de los tres días |
-| P3 Izan | Izan Pinto Fortea | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
+| P3 Izan | Izan Pinto Fortea | 33,02 | 66 % | [PENDIENTE] | consola de Anthropic, 3 dic |
 | P4 Mario | Mario Merino Martín | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
 | P5 Enric | Enric Hernández Minaya | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
 | Total del equipo | | [PENDIENTE] | | | |
@@ -86,6 +86,20 @@ budget.js registró 24,96 $ en las sesiones de esta máquina; la diferencia son 
 
 La cifra de la fila de Sergio es la de la máquina de esta sesión en el momento de escribir este documento y sigue
 subiendo mientras se usa. Atribuir esa máquina a Sergio se apoya en que el git user.name de la sesión es Sergasgr.
+
+## Qué fue caro
+
+- El change más grande: cr1-devolucion-libre, con 161 escenarios (71 en specs/estaciones y 90 en specs/prestamos, según
+  qa-cr1-devolucion-libre.md). medicion.csv le da 25,4 minutos y medir.mjs un coste de 4,21 $ (diferencia de budget.js en
+  una máquina). El que más tiempo tardó fue e2-reservar, 52,3 minutos. Además necesitó una corrección por un hallazgo
+  ALTA del QA (build en rojo por dos fixtures).
+- Repetir al revisor: seis informes de QA son de segunda revisión o re-revisión (qa-cr1-devolucion-libre, qa-e4-panel,
+  qa-e3-tarifas, qa-e5-exportar-viajes, qa-e2-mantenimiento y qa-e4-web). Antes de la corrección de /construir
+  (commit 2db4c16), marcar las tasks después del QA cambiaba el diff sellado y obligaba a revisar otra vez
+  (qa-e1-estaciones.md lo advierte: "el sello de la guardia incluye el hash del diff"). El coste de esas repeticiones no
+  está medido por ejecución: [PENDIENTE].
+- Lo que más ahorró: el modo ligero de requisitos, que evitó el analista-a y el reconciliador en 46 reglas de E1 a E5
+  (ver docs/evidencias/sistema-agentes.md). No hay medición de cuánto: [PENDIENTE].
 
 ## Estimación del panel por agente
 
