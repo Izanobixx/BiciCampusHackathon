@@ -1,49 +1,55 @@
 VEREDICTO: APROBADO
 
-Segunda revisión tras el RECHAZADO anterior. Los dos motivos del rechazo (build api en rojo y píldora estirada en capturas) están corregidos.
+Tercera revisión, tras la corrección visual del commit 2cd07f9 (desbordamiento horizontal en móvil). Sin hallazgos ALTA.
 
 ## CRITERIOS
-Spec: 36 escenarios; e2-web.test.tsx: 36 it con título idéntico (listado de `it(` frente a `#### Scenario`), sin PENDIENTE y sin tests sobrantes. He leído el cuerpo de los 36 tests: comprueban textos, estados habilitado/deshabilitado, peticiones POST enviadas (ruta, método, cuerpo, X-Usuario), avisos con `(code)` y ausencia de peticiones donde el escenario lo pide. Ninguno es vacuo.
-- [US-137] CA1 a CA7 (7): ok
-- [US-138] CA1 a CA4 (4): ok
-- [US-139] CA1 a CA5 (5): ok
-- [US-140] CA1 a CA7 (7): ok
-- [US-141] CA1 a CA5 (5): ok
-- [US-142] CA1 a CA8 (8): ok
-Resultado: 36/36 con test en verde.
+36 escenarios de spec y 36 it en apps/web/test/aceptacion/e2-web.test.tsx, con títulos idénticos, sin PENDIENTE, skip ni todo. Los 36 pasan (vitest: 36 passed). Leí los tests de US-137 y US-138 a US-139 (CA1 a CA3): comprueban texto, estado habilitado o deshabilitado, peticiones POST y usuario; pueden fallar.
+- [US-137] CA1 a CA7 [E2-R2]: ok (7)
+- [US-138] CA1, CA2 [E2-R2]: ok
+- [US-138] CA3, CA4 [E2-R5]: ok
+- [US-139] CA1 a CA5 [E2-R5]: ok (5)
+- [US-140] CA1 a CA4 [E2-R6]: ok (4)
+- [US-140] CA5 a CA7 [E2-R6]: ok (3)
+- [US-141] CA1 a CA5 [E2-R7]: ok (5)
+- [US-142] CA1, CA2 [E2-R7]: ok
+- [US-142] CA3, CA4 [E2-R8]: ok
+- [US-142] CA5, CA6 [E2-R9]: ok
+- [US-142] CA7, CA8 [E2-R10]: ok
+Total 36/36.
 
 ## SEGURIDAD
-1. zod: GET /vehiculos/:id usa idSchema (vehiculos.ts:31); GET /prestamos/actual solo depende de X-Usuario, validado por el middleware con zod (middleware.ts:16,34) y comprobado en prestamos.ts:16. ok.
-2. SQL parametrizado: el grep devuelve consultas.ts:29,39,40, código previo que interpola constantes internas, fuera del diff. Las consultas nuevas de prestamos-repo.ts usan `?`. ok.
-3. Titular y rol: las rutas nuevas devuelven solo datos del propio X-Usuario o un vehículo público; `reservadoPor` lo exige D-079. Tests NO_ES_TITULAR del núcleo en verde (npm test). ok.
-4. eval/Function/child_process: vacío.
-5. IA en el producto: vacío.
-6. Secretos: grep vacío; git status sin .env.
-7. 500: app.ts:42 devuelve `{ code: "ERROR_INTERNO", message: "Error interno" }`, sin stack. ok.
-8. X-Reloj: middleware.ts:20 lo ignora con `NODE_ENV === "production"`. ok.
-9. npm audit --omit=dev: found 0 vulnerabilities. Sin dependencias nuevas en el diff.
-10. Límites: app.ts:17 `express.json()` sin límite explícito (usa el de 100 kb por defecto); código previo, no tocado por el change.
-Sistema mezclado: el diff main...HEAD no toca .claude/, scripts/ ni test/sistema/. ok.
-Colores: grep de hex fuera de tokens.css vacío; los gradientes usan variables de tokens.
+1. zod en endpoints nuevos: ok. vehiculos.ts:31 (idSchema.safeParse en GET /vehiculos/:id) y X-Usuario obligatorio; GET /prestamos/actual valida X-Usuario (middleware con zod enum).
+2. SQL parametrizado: ok en el diff, con todas las consultas nuevas usando `?`. El grep devuelve 2 líneas preexistentes en apps/api/src/db/consultas.ts:29,39,40, que interpolan solo constantes internas (columnas, presentes, sql) y no entrada del usuario. No están en el diff.
+3. Titular y rol: las rutas nuevas son de lectura y filtran por req.usuario (solo ve su reserva o préstamo). Los tests NO_ES_TITULAR y ROL_NO_AUTORIZADO de la API están en verde en npm test (246 passed).
+4. eval, new Function, child_process: grep vacío.
+5. IA en el producto: grep vacío.
+6. Secretos: grep vacío. git status no muestra ningún .env.
+7. 500 sin detalles (D-006): app.ts:42 devuelve {code: ERROR_INTERNO, message: "Error interno"}, sin stack.
+8. X-Reloj: middleware.ts:20 lo ignora si NODE_ENV === "production". La web no lo envía.
+9. npm audit: 0 vulnerabilidades. El diff no añade dependencias.
+10. Límites de entrada: app.ts:17 usa express.json() sin límite explícito (se aplica el valor por defecto de 100 kb; preexistente). Ver hallazgo 2.
+Sistema de agentes en el diff: el diff no toca .claude/, scripts/ ni test/sistema/.
 
 ## HALLAZGOS
-1. docs/trabajo/impl-e2-web.md:8 y apps/web/src/estilo/FilaDocks.css [BAJA]: la task 5.2 pedía comprobar el andén a 390x844 con captura y no se hizo (las rutas capturadas no muestran andén). El escalado por media query queda sin verificar visualmente.
-2. apps/api/src/domain/vehiculos.ts (conMarcas genérica) [BAJA]: usa `v as unknown as VehiculoPresente` para esquivar el tipo. Funciona y el build pasa, pero el cast oculta la diferencia de estacionId.
-3. apps/web (lectura de `prestamo.minutos ?? minutos`) [BAJA]: desviación entre arnés y API real, ya declarada por el programador. La API real devuelve `prestamo.minutos`. Conviene alinear spec y arnés.
-4. Capturas: las seis revisadas con Read. La píldora "● DISPONIBLE" ya tiene su tamaño natural, el aviso con círculo rojo y los botones deshabilitados se ven coherentes con docs/diseno.md, y los textos no se desbordan a 390 px. Sin incumplimientos de la lista negra apreciados. Sin hallazgo.
+1. [BAJA] apps/web/src/paginas/Paneles.tsx:44 (`r.prestamo.minutos ?? r.minutos`): la web cubre dos formas de respuesta de devolver (arnés con `minutos` en la raíz, API real en `prestamo.minutos`). Es tolerancia sin respaldo en la spec. Hay que alinear el arnés con la API real.
+2. [BAJA] apps/api/src/app.ts:17: express.json() sin límite de tamaño explícito (preexistente, no es de este change).
+3. [BAJA] docs/trabajo/capturas/e2-web/estacionesST-08-movil.png: ahora mide 390 px, pero el andén 3D queda muy pequeño (escalado fuerte) y casi ilegible. Es aceptable para 5.2 y conviene revisarlo en el siguiente change. En la captura la píldora "Batería baja" parece mostrarse sin tilde por el tamaño; el código (TarjetaVehiculo.tsx:24) sí la lleva.
+4. [BAJA] El diff incluye ficheros de proceso (docs/aprobaciones, docs/evidencias/medicion.csv, docs/trabajo/qa y impl). No es código del sistema de agentes.
 
 ## EVIDENCIA
 - npx vitest run apps/web/test/aceptacion/e2-web.test.tsx: Tests  36 passed (36)
-- npm run build: api y web compilan (tsc --noEmit sin errores); web: `✓ built in 637ms`
-- npm test: api Tests  246 passed (246); web Tests  64 passed (64); test:sistema `# tests 180`, `# pass 180`, `# fail 0`
+- npm run build: ✓ built in 591ms (api con tsc --noEmit y web con vite build, sin errores)
+- npm test: api Tests  246 passed (246); web Tests  64 passed (64); sistema # tests 180, # pass 180, # fail 0
 - npm audit --omit=dev: found 0 vulnerabilities
-- node scripts/estado.mjs e2-web: `change e2-web: spec INTACTO, tests INTACTO, QA RECHAZADO (DIFF CAMBIADO: revisar otra vez), intentos en rojo 0/3` (el QA RECHAZADO es el anterior, que este informe sustituye)
-- grep SQL con ${ en prepare: solo consultas.ts:29,39,40 (previo)
-- grep eval/Function/child_process, IA, secretos: sin resultados
-- grep hex en apps/web/src fuera de tokens.css: sin resultados
-- git diff main...HEAD --stat: sin cambios en .claude/, scripts/ ni test/sistema/
+- node scripts/estado.mjs e2-web: change e2-web: spec INTACTO, tests INTACTO, QA APROBADO (DIFF CAMBIADO: revisar otra vez), intentos en rojo 0/3 (el aviso es de la revisión anterior; este QA se sella sobre el diff actual)
+- grep safeParse|parse en routes: usuarios.ts:13, vehiculos.ts:20,31,46, estaciones.ts:40, prestamos.ts:24,25
+- grep eval|new Function|child_process: vacío
+- grep anthropic|openai|@ai-sdk: vacío
+- grep api_key|secret|password: vacío
+- grep '#[0-9a-fA-F]{3,6}' en apps/web/src, excluido tokens.css: vacío
+- Capturas abiertas con Read (las 8). Móviles: estaciones-movil, estacionesST-08-movil, vehiculosP-004-movil y vehiculosP-018-movil se ven a 390 px de ancho, sin barra ni desbordamiento horizontal. Escritorio: estaciones, ST-08 (andén 3D con tarjetas en cuadrícula), P-004 y P-018 coherentes con el diseño (vidrio, píldoras, botón principal, aviso con círculo rojo, botones deshabilitados atenuados). Sin incumplimientos de la lista negra apreciables.
 
 ## SIN VERIFICAR
-- Los límites de longitud de texto de la épica no aplican a las rutas nuevas (solo lectura); no hay más que comprobar.
-- El comportamiento real del andén a 390 px (hallazgo 1).
-- Un primer `git diff main...HEAD --stat` con `-C` fue bloqueado por la guardia; lo repetí en la forma permitida.
+- Anchura de las capturas: la medí a ojo en la visualización (390 px). `file` está bloqueado por la guardia del revisor, así que no tengo el dato exacto en píxeles.
+- Números de negocio en la lógica: el grep de 10, 20, 240, 12 y 30 solo devolvió REFRESCO_MS (constante de la web, permitida por design.md). No leí negocio.ts entero.
+- Comportamiento real del navegador (foco, prefers-reduced-motion, entrada con --muelle): solo lo verifican los tests en jsdom y las capturas estáticas.
