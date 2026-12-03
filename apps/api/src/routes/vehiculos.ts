@@ -6,6 +6,7 @@ import { expiraEn, validarAcceso, type Accion } from "../domain/prestamos.js";
 import * as repo from "../db/prestamos-repo.js";
 import { conMarcas, filtrarVehiculos, filtrosVehiculos } from "../domain/vehiculos.js";
 import { ordenarVehiculos } from "../domain/ordenacion.js";
+import { negocio } from "../domain/negocio.js";
 import { ErrorNegocio } from "../errors.js";
 import type { PoliticaBloqueo } from "../app.js";
 
@@ -24,6 +25,20 @@ export function vehiculos(db: Db, politicaBloqueo: PoliticaBloqueo) {
     }
     const lista = ordenarVehiculos(filtrarVehiculos(vehiculosEnEstacionesActivas(db, filtros.estacionId), filtros));
     res.json({ total: lista.length, vehiculos: lista.map(conMarcas) });
+  });
+
+  router.get("/vehiculos/:id", (req, res) => {
+    const id = idSchema.safeParse(req.params.id);
+    if (!id.success || !req.usuario) {
+      throw new ErrorNegocio("PARAMETRO_INVALIDO", "Identificador de vehículo o usuario no válido");
+    }
+    const v = repo.leerVehiculoVista(db, id.data);
+    if (!v) throw new ErrorNegocio("NO_ENCONTRADO", "Vehículo no encontrado");
+    res.json({
+      ...conMarcas(v),
+      reservadoPor: repo.reservadoPor(db, v.id),
+      reservaMin: negocio.reservaMin,
+    });
   });
 
   function operar(accion: Accion) {

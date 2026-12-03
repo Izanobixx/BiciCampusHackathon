@@ -14,6 +14,14 @@ const cuerpoSchema = z.object({ estacionId: z.string().regex(/^ST-\d{2}$/) });
 export function prestamos(db: Db) {
   const router = Router();
 
+  router.get("/prestamos/actual", (req, res) => {
+    if (!req.usuario) throw new ErrorNegocio("PARAMETRO_INVALIDO", "Usuario no válido");
+    const prestamo = repo.prestamoEnCursoDe(db, req.usuario);
+    if (prestamo) return void res.json({ tipo: "PRESTAMO", prestamo });
+    const reserva = repo.reservaActivaDe(db, req.usuario);
+    res.json(reserva ? { tipo: "RESERVA", reserva } : null);
+  });
+
   router.post("/prestamos/:id/devolver", (req, res) => {
     const id = idSchema.safeParse(req.params.id);
     const cuerpo = cuerpoSchema.safeParse(req.body ?? {});

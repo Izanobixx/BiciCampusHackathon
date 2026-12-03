@@ -167,3 +167,32 @@ export function reservaCaducadaSinAvisar(db: Db, usuarioId: string, vehiculoId: 
 export function marcarAvisada(db: Db, id: number) {
   db.prepare("UPDATE reservas SET avisada = 1 WHERE id = ?").run(id);
 }
+
+export function leerVehiculoVista(db: Db, id: string) {
+  return db
+    .prepare("SELECT id, tipo, estacion_id AS estacionId, estado, bateria FROM vehiculos WHERE id = ?")
+    .get(id) as
+    | { id: string; tipo: string; estacionId: string | null; estado: string; bateria: number | null }
+    | undefined;
+}
+
+export function reservadoPor(db: Db, vehiculoId: string): string | null {
+  const f = db.prepare("SELECT usuario_id FROM reservas WHERE vehiculo_id = ? AND estado = 'ACTIVA'").get(vehiculoId) as
+    | { usuario_id: string }
+    | undefined;
+  return f?.usuario_id ?? null;
+}
+
+export function reservaActivaDe(db: Db, usuarioId: string) {
+  return db
+    .prepare("SELECT id, vehiculo_id AS vehiculoId, creada AS creadaEn, expira AS expiraEn FROM reservas WHERE usuario_id = ? AND estado = 'ACTIVA' ORDER BY id DESC LIMIT 1")
+    .get(usuarioId) as { id: number; vehiculoId: string; creadaEn: string; expiraEn: string } | undefined;
+}
+
+export function prestamoEnCursoDe(db: Db, usuarioId: string) {
+  return db
+    .prepare("SELECT id, codigo, vehiculo_id AS vehiculoId, origen_id AS estacionOrigenId, inicio FROM prestamos WHERE usuario_id = ? AND estado = 'EN_CURSO' ORDER BY id DESC LIMIT 1")
+    .get(usuarioId) as
+    | { id: number; codigo: string; vehiculoId: string; estacionOrigenId: string; inicio: string }
+    | undefined;
+}
