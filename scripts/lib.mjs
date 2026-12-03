@@ -200,7 +200,7 @@ export function expandirAfecta(texto) {
 export function parsear(id, md) {
   const fm = frontmatter(md);
   const esCR = /^CR\d+$/.test(id);
-  const reRegla = new RegExp(`^\\s*\\|\\s*\\**(${esCR ? '[RC]' : 'R'}\\d+)\\**\\s*\\|(.*)$`);
+  const reRegla = new RegExp(`^\\s*\\|\\s*\\**(${esCR ? '[A-Z]+' : 'R'}\\d+)\\**\\s*\\|(.*)$`);
   const reViñeta = /^\s*[-*]\s+\*\*(R\d+)\*\*[\s:.\-–—]*(.*)$/;
   const ls = md.split(/\r?\n/);
   const reglas = [];

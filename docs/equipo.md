@@ -48,7 +48,7 @@ El orquestador registra cada decisión en el bloque de la persona que la tomó (
 | persona | git user.name | bloque |
 |---|---|---|
 | P1 Jaume | Jaume | D-020 a D-029 |
-| P2 Sergio | por confirmar | D-030 a D-049 |
+| P2 Sergio | Sergasgr | D-030 a D-049 |
 | P3 Izan | Izan Pinto Fortea | D-050 a D-069 |
 | P4 Mario | Mario Merino Martín | D-070 a D-089 |
 | P5 Enric | Enric Hernández Minaya | D-090 a D-109 |

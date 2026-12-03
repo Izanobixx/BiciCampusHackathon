@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { Db } from "../db/conexion.js";
+import { estacionActiva, vehiculosEnEstacionesActivas } from "../db/consultas.js";
 import { expiraEn, validarAcceso, type Accion } from "../domain/prestamos.js";
 import * as repo from "../db/prestamos-repo.js";
 import { ErrorNegocio } from "../errors.js";
@@ -10,6 +11,16 @@ const idSchema = z.string().regex(/^[BP]-\d{3}$/);
 
 export function vehiculos(db: Db, politicaBloqueo: PoliticaBloqueo) {
   const router = Router();
+
+  // Mínimo de e1-estaciones (E1-R1); filtros, validación y orden son de e1-busqueda y e1-contrato.
+  router.get("/vehiculos", (req, res) => {
+    const estacionId = typeof req.query.estacionId === "string" ? req.query.estacionId : undefined;
+    if (estacionId !== undefined && !estacionActiva(db, estacionId)) {
+      throw new ErrorNegocio("NO_ENCONTRADO", "Estación no encontrada");
+    }
+    const lista = vehiculosEnEstacionesActivas(db, estacionId);
+    res.json({ total: lista.length, vehiculos: lista });
+  });
 
   function operar(accion: Accion) {
     router.post(`/vehiculos/:id/${accion}`, (req, res) => {

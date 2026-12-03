@@ -20,7 +20,7 @@ if (sello !== 'INTACTO') {
   process.exit(1);
 }
 
-const RE_ETIQUETA = /^\[(US-\d+|NUCLEO-\d+|[A-Z]+\d+-[RC]\d+)\]/;
+const RE_ETIQUETA = /^\[(US-\d+|NUCLEO-\d+|[A-Z]+\d+-[A-Z]+\d+)\]/;
 const titulos = [];
 for (const f of ficheros(`${dir}/specs`).filter((f) => /(^|\/)spec\.md$/.test(f)))
   for (const l of leer(f).split(/\r?\n/)) {

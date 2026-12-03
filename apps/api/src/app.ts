@@ -3,6 +3,7 @@ import type { Db } from "./db/conexion.js";
 import { ErrorNegocio } from "./errors.js";
 import { reloj, usuario } from "./middleware.js";
 import { politicaBloqueo as politicaPorDefecto } from "./domain/extensiones.js";
+import { estaciones } from "./routes/estaciones.js";
 import { salud } from "./routes/salud.js";
 import { vehiculos } from "./routes/vehiculos.js";
 
@@ -11,7 +12,14 @@ export type PoliticaBloqueo = typeof politicaPorDefecto;
 export function crearApp(db: Db, deps: { politicaBloqueo?: PoliticaBloqueo } = {}) {
   const app = express();
   app.use(express.json());
-  app.use("/api", reloj, usuario, salud, vehiculos(db, deps.politicaBloqueo ?? politicaPorDefecto));
+  app.use(
+    "/api",
+    reloj,
+    usuario,
+    salud,
+    estaciones(db),
+    vehiculos(db, deps.politicaBloqueo ?? politicaPorDefecto),
+  );
 
   app.use((_req, _res, next) => next(new ErrorNegocio("NO_ENCONTRADO", "Recurso no encontrado")));
 
