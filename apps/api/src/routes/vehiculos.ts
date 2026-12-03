@@ -4,7 +4,7 @@ import type { Db } from "../db/conexion.js";
 import { estacionActiva, vehiculosEnEstacionesActivas } from "../db/consultas.js";
 import { expiraEn, validarAcceso, type Accion } from "../domain/prestamos.js";
 import * as repo from "../db/prestamos-repo.js";
-import { filtrarVehiculos, filtrosVehiculos } from "../domain/vehiculos.js";
+import { conMarcas, filtrarVehiculos, filtrosVehiculos } from "../domain/vehiculos.js";
 import { ErrorNegocio } from "../errors.js";
 import type { PoliticaBloqueo } from "../app.js";
 
@@ -20,7 +20,7 @@ export function vehiculos(db: Db, politicaBloqueo: PoliticaBloqueo) {
       throw new ErrorNegocio("NO_ENCONTRADO", "Estación no encontrada");
     }
     const lista = filtrarVehiculos(vehiculosEnEstacionesActivas(db, filtros.estacionId), filtros);
-    res.json({ total: lista.length, vehiculos: lista });
+    res.json({ total: lista.length, vehiculos: lista.map(conMarcas) });
   });
 
   function operar(accion: Accion) {
