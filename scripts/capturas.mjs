@@ -53,12 +53,13 @@ async function esperar(url) {
   return false;
 }
 
+// Página entera y tras 1,5 s, para que termine la animación de entrada.
+export function argsCaptura(url, destino, viewport) {
+  return ['playwright', 'screenshot', `--viewport-size=${viewport}`, '--full-page', '--wait-for-timeout=1500', url, destino];
+}
+
 function capturar(url, destino, viewport) {
-  const r = spawnSync(
-    'npx',
-    ['playwright', 'screenshot', `--viewport-size=${viewport}`, url, destino],
-    { stdio: 'inherit', shell: WINDOWS },
-  );
+  const r = spawnSync('npx', argsCaptura(url, destino, viewport), { stdio: 'inherit', shell: WINDOWS });
   if (r.status !== 0) throw new Error(`Falla la captura de ${url} (${viewport})`);
 }
 
