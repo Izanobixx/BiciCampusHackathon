@@ -18,4 +18,7 @@ La ola 0 es el change nucleo
 | E4 R11 (resolver incidencia de `BATERIA`) | Deja la batería del patinete en 100 %, lo que E1 y E2 R5 leen después |
 | E4 `GET /panel` | Usa vehículos de E1, préstamos de E2 e `importeCent` y `recargoCent` de E3 |
 | E5 (exportar viajes a CSV) | Usa los préstamos `FINALIZADO` de E2 con los importes de E3, y su botón va en "Mi cuenta" de E3 |
+| E2 wireframe, selector "Devolver en [ETSA]" (D-078) | Lista las estaciones activas de E1; una estación llena se elige igual y da `ESTACION_LLENA` al devolver |
+| E2 wireframe, cuenta atrás de la reserva (D-078) | Necesita `expiraEn` de la reserva, que E2 devuelve al reservar; no hay requisito propio en E2 |
+| E2 wireframe, "Tu préstamo" en curso (D-078) | Necesita consultar el préstamo en curso del usuario: ningún endpoint de E2 lo cubre, queda trasladado a la épica que lo asuma |
 | Orden de construcción recomendado en E0 | E1, luego E2, luego E3, luego E4 (E5 es stretch) |
