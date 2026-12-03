@@ -1,49 +1,42 @@
 VEREDICTO: APROBADO
 
-Segunda revisión. El test sellado se corrigió solo en tipos (`b[0]!`), el build ya está en verde y los 22 escenarios pasan. `npm test` sale con código 1 solo por apps/web (localStorage del Node 26 local, ajeno a este change, según indica quien lanza la revisión; ver SIN VERIFICAR).
+Tercera revisión, tras el merge de origin/main en e3-bonos (entró cr1-recargo-libre). Los 22 escenarios tienen test y pasan; build, tests de la API y audit en verde; spec y tests INTACTO.
 
 ## CRITERIOS
-Los 22 escenarios tienen un it con el título idéntico, ninguno PENDIENTE y no sobra ninguno. Cada test comprueba status, code o bono.tipo/desde/hasta, y la tabla `bonos` con SELECT cuando el escenario dice que algo "sigue".
-- [US-50] CA1 a CA7 [E3-R6]: test presente, ok (7/7)
-- [US-51] CA1 a CA8 [E3-R6]: test presente, ok (8/8)
-- [US-52] CA1 a CA7 [E3-R7]: test presente, ok (7/7)
-- Total 22/22 ok.
+Los 22 títulos de it coinciden con los de spec.md (7 de US-50, 8 de US-51, 7 de US-52). No hay PENDIENTE ni tests sobrantes en e3-bonos.test.ts. Cada test comprueba status, code (o bono.tipo/desde/hasta) y, en los errores, el estado de la tabla bonos con SELECT.
+- [US-50] CA1 a CA7: ok (7)
+- [US-51] CA1 a CA8: ok (8)
+- [US-52] CA1 a CA7: ok (7)
+Total 22/22.
 
 ## SEGURIDAD
-1. zod: ok. usuarios.ts:33 `z.object({tipo, desde}).safeParse(req.body)`; tipo y fecha se validan después en `validarContratoBono` (enum y calendario real).
-2. SQL parametrizado: ok. `crearBono` usa `VALUES (?, ?, ?, ?)`. El grep solo devuelve 3 líneas previas (consultas.ts:29, consultas.ts:48, incidencias-repo.ts:63), con columnas internas.
-3. Titular y rol: usuarios.ts:30-31 (X-Usuario ausente, NO_ES_TITULAR). Ningún escenario del change lo prueba; design.md lo remite a e3-cuenta (D-108). El change no pide rol.
-4. eval, new Function, child_process: grep vacío.
-5. IA en el producto: grep vacío.
-6. Secretos: git status sin .env; grep de api_key|secret|password en apps (sin dist) vacío.
-7. Errores 500: app.ts:48 devuelve `{code:"ERROR_INTERNO", message:"Error interno"}`, sin stack.
-8. X-Reloj: middleware.ts:20 lo ignora si `NODE_ENV === "production"`.
-9. Dependencias: 0 vulnerabilidades; el diff no añade dependencias.
-10. Límites: app.ts:20 `express.json()` sin límite explícito (valor por defecto de 100 kb). Código previo.
+1. zod: ok. usuarios.ts:33 usa z.object(...).safeParse(req.body); tipo y desde se validan a fondo en validarContratoBono (domain/tarifas.ts). Un cuerpo ausente da 422.
+2. SQL parametrizado: ok. crearBono usa INSERT con ? (prestamos-repo.ts). El grep de interpolación solo encuentra consultas previas con columnas fijas internas (consultas.ts:29 y 48, incidencias-repo.ts:63), sin entrada de usuario y ajenas a este change.
+3. Titular y rol: ok. usuarios.ts:31-32 da 422 sin X-Usuario y 409 NO_ES_TITULAR si no coincide con :id. D-108 dice que los escenarios de acceso son de e3-cuenta, así que no hay test aquí; la lógica está implementada.
+4. eval, new Function, child_process: ok, grep vacío.
+5. IA en el producto: ok, grep vacío.
+6. Secretos: ok. git status limpio, sin .env. El grep sobre apps/api/src y apps/web/src sale vacío (sobre apps entero solo aparecía el bundle apps/web/dist, que es salida de build).
+7. Errores 500: ok. app.ts:48 devuelve {code: "ERROR_INTERNO", message: "Error interno"} sin stack.
+8. X-Reloj: ok. middleware.ts:20 lo ignora si NODE_ENV === "production".
+9. npm audit --omit=dev: 0 vulnerabilidades. El diff no añade dependencias.
+10. Límites: express.json() sin límite explícito (app.ts:20, usa el valor por defecto de 100 kb, anterior a este change). tipo y desde son enumerado y fecha estricta, sin texto libre.
 
 ## HALLAZGOS
-1. [BAJA] apps/api/test/aceptacion/e3-bonos.test.ts:36 y 156: `expect(b[0]!.tipo).toContain('PLUS')` es más débil que un `toBe` exacto. Inicio, fin y recuento sí se comprueban con valores exactos, por lo que el test puede fallar.
-2. [BAJA] apps/api/src/routes/usuarios.ts:30-31: el control de acceso (X-Usuario ausente, NO_ES_TITULAR) no tiene test en este change; está declarado como pendiente para e3-cuenta (design.md, D-108).
-3. [BAJA] apps/api/src/app.ts:20: `express.json()` sin límite explícito. No es de este change.
-4. [BAJA] El `npm test` raíz sale con código 1 por fallos de apps/web (e1-web, e2-web, e4-web). No cuenta contra este change (ver SIN VERIFICAR).
+1. [BAJA] El diff main...HEAD incluye trabajo ajeno a e3-bonos: cr1-recargo-libre (src/domain/incidencias.ts, routes/prestamos.ts, el borrado de partes de e3-tarifas.test.ts, openspec/changes/cr1-recargo-libre) y package.json:13 (predev, commit e0a9c33). Es porque main local está desfasado respecto a origin/main. Revisar el diff contra origin/main para confirmar que no hay más. No toca .claude/, scripts/ ni test/sistema/.
+2. [BAJA] e3-bonos.test.ts:36, 56 y 156 comprueban el tipo del bono sembrado o insertado con toContain('PLUS') en vez de toBe. Es laxo, pero no deja pasar un fallo del escenario porque se comprueban también las fechas y el recuento.
+3. [BAJA] El esquema zod de usuarios.ts:33 usa z.unknown() para tipo y desde y delega la validación a la función de dominio. Funciona y respeta el orden de design.md, pero zod no aporta validación de campos.
 
-Sin hallazgos ALTA ni MEDIA. Sin números de negocio en la lógica: la duración sale de `negocio.bonoDias` (tarifas.ts:65). El orden de validación sigue design.md; codes y status son los del catálogo. El diff de apps/ solo toca lo que piden las tasks 1.1 a 3.4, todas marcadas, y no hay cambios del sistema de agentes ni dependencias nuevas.
+Sin números de negocio en la lógica: bonoDias se lee de negocio.ts (tarifas.ts:59). Orden de validación según design.md: ok. Códigos y status según D-001: ok.
 
 ## EVIDENCIA
-- `npx vitest run apps/api/test/aceptacion/e3-bonos.test.ts apps/api/test/unit/bonos.test.ts`: Test Files  2 passed (2) / Tests  25 passed (25)
-- `npm run build`: sin errores (api tsc --noEmit y web `✓ built in 3.47s`)
-- `npm test`: apps/api Test Files  27 passed (27) / Tests  639 passed (639); apps/web: e4-web (5 | 5 failed), e2-web (36 | 36 failed) y e1-web fallan por localStorage; Exit code 1
-- `npm audit --omit=dev`: found 0 vulnerabilities
-- `node scripts/estado.mjs e3-bonos`: change e3-bonos: spec INTACTO, tests INTACTO, QA RECHAZADO (DIFF CAMBIADO: revisar otra vez), intentos en rojo 0/3 (la línea corresponde al informe anterior; se resella con este)
-- `grep -rnE 'safeParse|\.parse\(' apps/api/src/routes`: incluye apps/api/src/routes/usuarios.ts:33
-- `grep -rnE 'prepare\(`[^`]*\$\{' apps/api/src`: 3 líneas previas (consultas.ts:29, consultas.ts:48, incidencias-repo.ts:63)
-- `grep -rnE 'eval\(|new Function|child_process' apps --exclude-dir=node_modules`: vacío
-- `grep -rniE 'anthropic|openai|@ai-sdk' apps --exclude-dir=node_modules`: vacío
-- `grep -rniE 'api[_-]?key|secret|password' apps --exclude-dir=node_modules --exclude-dir=dist`: vacío
-- `grep -rn 'X-Reloj' apps/api/src`: middleware.ts:19 y :25 (condicionado a NODE_ENV en :20)
-- `git status --short`: M tasks.md; ?? test, aprobaciones, impl y qa (sin .env)
+- npx vitest run apps/api/test/aceptacion/e3-bonos.test.ts apps/api/test/unit/bonos.test.ts: Test Files  2 passed (2) / Tests  25 passed (25)
+- npm run build: ✓ built in 3.10s (tsc sin errores en api y web)
+- npm test -w apps/api: Test Files  29 passed (29) / Tests  660 passed (660)
+- npm audit --omit=dev: found 0 vulnerabilities
+- node scripts/estado.mjs e3-bonos: change e3-bonos: spec INTACTO, tests INTACTO, QA APROBADO (DIFF CAMBIADO: revisar otra vez), intentos en rojo 0/3
+- grep safeParse/parse en routes: incluye apps/api/src/routes/usuarios.ts:33
+- grep SQL interpolado, eval/Function/child_process, IA, secretos (src): ver SEGURIDAD
 
 ## SIN VERIFICAR
-- Los fallos de apps/web por localStorage: no he podido confirmar que ya existan en main (no puedo cambiar de rama). Me baso en lo indicado por quien lanza la revisión (Node 26 local; CI con Node 22 en verde) y en que el diff no toca apps/web.
-- La línea de estado.mjs sobre el QA saldrá vigente tras el sellado de la guardia; no la puedo forzar yo.
-- Capturas y diseño: no aplica, el change es de API.
+- npm test en la raíz (incluye apps/web y test:sistema): no lo ejecuté. Según quien lanza la revisión, el fallo de localStorage de apps/web es del Node 26 local y el CI con Node 22 está en verde. Solo ejecuté npm test -w apps/api.
+- Contraste con origin/main: no pude confirmar que el diff contra origin/main contenga solo e3-bonos, porque main local está desfasado.
