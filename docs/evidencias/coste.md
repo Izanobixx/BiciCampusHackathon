@@ -77,7 +77,7 @@ hackathon es de 50 $ por máquina. Solo se ha podido ejecutar en la máquina de 
 |---|---|---|---|---|---|
 | P1 Jaume | Jaume | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
 | P2 Sergio | Sergasgr | 46,14 | 92 % | 25 (budget.js) | dashboard de la consola de Anthropic, 3 dic 16:06, total de los tres días |
-| P3 Izan | Izan Pinto Fortea | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
+| P3 Izan | Izan Pinto Fortea | 33,02 | 66 % | [PENDIENTE] | consola de Anthropic, 3 dic |
 | P4 Mario | Mario Merino Martín | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
 | P5 Enric | Enric Hernández Minaya | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
 | Total del equipo | | [PENDIENTE] | | | |
