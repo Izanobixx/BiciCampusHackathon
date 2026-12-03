@@ -84,6 +84,16 @@ Este documento lo leen todos los agentes. Solo lo escribe el orquestador, despu�
 - D-033 (E1-R1, estación inactiva): una estación inactiva no se lista, sus vehículos no aparecen en la búsqueda y `GET /estaciones/ST-09` da 404 `NO_ENCONTRADO` (D-003). Decide: Sergio, 2026-12-03.
 - D-034 (E1 frente a CR1): E1 se construye como base, con D-007 y D-009 tal como están. D-051, D-059 y D-067 entran después como delta de CR1 (MODIFIED en el change cr1), no en E1. Decide: Sergio, 2026-12-03.
 - D-035 (forma de las listas, E1): GET /api/estaciones devuelve { total, estaciones: [...] } y GET /api/vehiculos devuelve { total, vehiculos: [...] }. e1-estaciones crea la consulta base de vehículos y e1-busqueda la amplía con los filtros. Decide: Sergas, 2026-12-03.
+- D-020 (E2-R6, cuenta atrás de la reserva): se muestra en el panel de la reserva activa con formato `mm:ss`, calculada desde `expiraEn`. A las 00:00 la reserva ya está caducada (D-073). Entra en los requisitos solo como filas de pantalla; completa D-078. Decide: Sergas, 2026-12-03 (bloque libre de P1 por indicación de Sergas).
+- D-021 (E2-R6, pantalla al caducar): al llegar la cuenta atrás a 0 o tras caducar por mantenimiento, desaparece el panel de la reserva, vuelve el botón "Reservar" y aparece el aviso `RESERVA_CADUCADA`. Decide: Sergas, 2026-12-03.
+- D-022 (E2-R5, aviso de batería): el aviso con P-004 al 88 % del wireframe es un error del wireframe; el aviso sale solo con batería < 20 % (D-005). Con el aviso visible, "Reservar" y "Desbloquear" quedan deshabilitados. Decide: Sergas, 2026-12-03.
+- D-023 (E2-R2, botones de la ficha): con `DISPONIBLE` y sin préstamo ni reserva, "Reservar" y "Desbloquear" habilitados. Con `RESERVADO` por el propio usuario, solo "Desbloquear". Con `RESERVADO` por otra persona, `EN_USO` o `AVERIADO`, ninguno. Con un préstamo o reserva ya en curso, ninguno. Decide: Sergas, 2026-12-03.
+- D-024 (E2-R2, textos de los avisos): cada aviso lleva el texto de la API y el code entre paréntesis, como en el wireframe ("Este patinete no tiene batería suficiente (BATERIA_INSUFICIENTE)"). El texto exacto de los demás avisos lo fija el diseño, no los requisitos. Decide: Sergas, 2026-12-03.
+- D-025 (E2-R7, cronómetro del préstamo): formato `hh:mm:ss`, cuenta hacia arriba y no cambia de aspecto a las 4 h. Decide: Sergas, 2026-12-03.
+- D-026 (E2-R8, selector "Devolver en"): aplica D-078: lista las estaciones activas y las llenas aparecen y dan `ESTACION_LLENA` al devolver. No viene ninguna preseleccionada; el ETSA del wireframe es solo un ejemplo. Decide: Sergas, 2026-12-03.
+- D-027 (E2-R10, pantalla tras devolver): tras un 200 desaparece "Tu préstamo" y se muestra un resumen con los minutos y la estación. Decide: Sergas, 2026-12-03.
+- D-028 (E2-R7, "Devolver" sin estación): el botón queda deshabilitado hasta elegir una estación, así que nunca se envía `{}`. Decide: Sergas, 2026-12-03.
+- D-029 (E2-R6, botón "Reservar" a las 09:20): a las 09:20:00, cuando la cuenta atrás llega a 0 y el servidor aún no ha ejecutado el mantenimiento, el botón "Reservar" está habilitado. Si la API rechaza la petición, la ficha muestra el aviso de la API con su code (D-024). Completa D-021. Decide: Sergas, 2026-12-03 (bloque libre de P1 por indicación de Sergas).
 
 ## Pendientes
 
