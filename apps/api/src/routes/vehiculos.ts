@@ -1,18 +1,19 @@
 import { Router } from "express";
 import type { Db } from "../db/conexion.js";
 import { estacionActiva, vehiculosEnEstacionesActivas } from "../db/consultas.js";
+import { filtrarVehiculos, filtrosVehiculos } from "../domain/vehiculos.js";
 import { ErrorNegocio } from "../errors.js";
 
-// Mínimo de e1-estaciones (E1-R1); filtros, validación y orden son de e1-busqueda y e1-contrato.
+// Los 422 de valores inválidos y el orden estable son de e1-contrato.
 export function vehiculos(db: Db) {
   const r = Router();
 
   r.get("/vehiculos", (req, res) => {
-    const estacionId = typeof req.query.estacionId === "string" ? req.query.estacionId : undefined;
-    if (estacionId !== undefined && !estacionActiva(db, estacionId)) {
+    const filtros = filtrosVehiculos.parse(req.query);
+    if (filtros.estacionId !== undefined && !estacionActiva(db, filtros.estacionId)) {
       throw new ErrorNegocio("NO_ENCONTRADO", "Estación no encontrada");
     }
-    const lista = vehiculosEnEstacionesActivas(db, estacionId);
+    const lista = filtrarVehiculos(vehiculosEnEstacionesActivas(db, filtros.estacionId), filtros);
     res.json({ total: lista.length, vehiculos: lista });
   });
 
