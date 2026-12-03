@@ -76,11 +76,13 @@ hackathon es de 50 $ por máquina. Solo se ha podido ejecutar en la máquina de 
 | persona | git user.name | gasto (USD) | de 50 USD | sesiones | fuente |
 |---|---|---|---|---|---|
 | P1 Jaume | Jaume | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
-| P2 Sergio | Sergasgr | 24,96 | 50 % | 25 | budget.js report, máquina de esta sesión, 2026-12-03 |
+| P2 Sergio | Sergasgr | 46,14 | 92 % | 25 (budget.js) | dashboard de la consola de Anthropic, 3 dic 16:06, total de los tres días |
 | P3 Izan | Izan Pinto Fortea | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
 | P4 Mario | Mario Merino Martín | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
 | P5 Enric | Enric Hernández Minaya | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
 | Total del equipo | | [PENDIENTE] | | | |
+
+budget.js registró 24,96 $ en las sesiones de esta máquina; la diferencia son sesiones de otros días y de otras carpetas.
 
 La cifra de la fila de Sergio es la de la máquina de esta sesión en el momento de escribir este documento y sigue
 subiendo mientras se usa. Atribuir esa máquina a Sergio se apoya en que el git user.name de la sesión es Sergasgr.
