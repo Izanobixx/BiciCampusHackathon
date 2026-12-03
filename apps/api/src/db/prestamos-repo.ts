@@ -13,6 +13,40 @@ export function leerVehiculo(db: Db, id: string): VehiculoFila | undefined {
     | undefined;
 }
 
+export interface PrestamoFila {
+  id: number;
+  codigo: string;
+  estado: string;
+  usuario_id: string;
+  vehiculo_id: string;
+  origen_id: string;
+  inicio: string;
+  excedido: number;
+}
+
+export function leerPrestamo(db: Db, id: number): PrestamoFila | undefined {
+  return db
+    .prepare("SELECT id, codigo, estado, usuario_id, vehiculo_id, origen_id, inicio, excedido FROM prestamos WHERE id = ?")
+    .get(id) as PrestamoFila | undefined;
+}
+
+export function finalizarPrestamo(
+  db: Db,
+  p: { id: number; vehiculoId: string; destinoId: string; fin: Date; excedido: boolean; bateria: number | null },
+) {
+  db.prepare("UPDATE prestamos SET estado = 'FINALIZADO', fin = ?, destino_id = ?, excedido = ? WHERE id = ?").run(
+    p.fin.toISOString(),
+    p.destinoId,
+    p.excedido ? 1 : 0,
+    p.id,
+  );
+  db.prepare("UPDATE vehiculos SET estado = 'DISPONIBLE', estacion_id = ?, bateria = ? WHERE id = ?").run(
+    p.destinoId,
+    p.bateria,
+    p.vehiculoId,
+  );
+}
+
 export function reservasActivas(db: Db, usuarioId: string) {
   const filas = db
     .prepare("SELECT id, vehiculo_id, expira FROM reservas WHERE usuario_id = ? AND estado = 'ACTIVA'")

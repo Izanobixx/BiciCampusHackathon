@@ -5,8 +5,13 @@ import { negocio } from "./negocio.js";
 /** Filtros de GET /api/vehiculos [E1-R5]; lo reutiliza e1-contrato. */
 export const filtrosVehiculos = z.object({
   tipo: z.enum(["BICI", "PATINETE"]).optional(),
-  estacionId: z.string().optional(),
-  bateriaMin: z.coerce.number().int().min(0).max(100).optional(),
+  estacionId: z.string().min(1).optional(),
+  bateriaMin: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().max(100))
+    .optional(),
   soloDisponibles: z
     .enum(["true", "false"])
     .default("false")

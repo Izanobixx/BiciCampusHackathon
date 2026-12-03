@@ -1,133 +1,109 @@
-/* Fila de docks en isométrico con CSS 3D (transform y preserve-3d). Solo usa tokens.
-   Una columna por dock: nunca se parte ni se recorta. Cada dock dibuja su prisma dentro de su celda,
-   con medidas en cqi (porcentaje del ancho de la celda), así que los vecinos no se solapan. */
-.fila-docks {
+/* Andén isométrico (docs/diseno.md §7.3): CSS 3D, sin WebGL. */
+.escena {
+  perspective: 1600px;
   display: grid;
-  grid-template-columns: repeat(var(--total), minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  max-width: none;
-  width: 100%;
+  place-items: center;
+  min-height: 460px;
+  overflow: hidden;
+}
+@media (max-width: 999px) {
+  .escena { min-height: 300px; }
 }
 
-.dock {
-  position: relative;
-  container-type: inline-size;
-  aspect-ratio: 1 / 2;
-}
-
-/* Prisma: tres caras visibles (frente, lado y cima) */
-.caja {
-  --ancho: 56cqi;
-  --fondo: 40cqi;
-  position: absolute;
-  left: 18cqi;
-  bottom: var(--base, 30cqi);
-  width: var(--ancho);
-  height: var(--alto);
+.anden {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, var(--vidrio-borde), var(--blanco-35));
+  box-shadow: var(--sombra-anden);
   transform-style: preserve-3d;
-  transform: rotateX(-24deg) rotateY(-40deg);
+  transform: rotateX(58deg) rotateZ(calc(-40deg + var(--giro, 0deg)));
+  scale: 1.2;
+  transition: transform .8s var(--muelle);
 }
-.cara {
+/* Con dos filas la losa es más profunda: se reduce para que quepa entera y se separan las filas para ver sus números. */
+.anden.filas-2 { gap: 72px; scale: .9; }
+@media (max-width: 999px) {
+  .anden { scale: .55; }
+  .anden.filas-2 { scale: .48; }
+}
+
+.anden-fila { display: flex; gap: 16px; transform-style: preserve-3d; }
+
+.dock { position: relative; width: 64px; height: 100px; transform-style: preserve-3d; }
+.dock-numero {
   position: absolute;
-  box-sizing: border-box;
-  background: var(--color);
-}
-.frente { inset: 0; transform: translateZ(calc(var(--fondo) / 2)); }
-.lado {
-  top: 0;
-  height: 100%;
-  width: var(--fondo);
-  left: calc((var(--ancho) - var(--fondo)) / 2);
-  transform: rotateY(90deg) translateZ(calc(var(--ancho) / 2));
-}
-.cima {
   left: 0;
-  width: 100%;
-  height: var(--fondo);
-  top: calc((var(--alto) - var(--fondo)) / 2);
-  transform: rotateX(90deg) translateZ(calc(var(--alto) / 2));
+  right: 0;
+  top: 106px;
+  text-align: center;
+  font: 700 15px var(--display);
+  color: var(--tinta-2);
 }
-.lado::after, .cima::after {
-  content: "";
+
+/* Caja 3D: tapa, frente y lado. Medidas en --w, --d y --h. */
+.caja {
   position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--d);
+  transform-style: preserve-3d;
+  transform: translateZ(var(--z, 0px));
+}
+.cara { position: absolute; display: block; }
+.tapa {
   inset: 0;
-  background: var(--sombra-lado);
+  transform: translateZ(var(--h));
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
 }
-.cima::after { background: var(--luz-cima); }
+.frente {
+  left: 0;
+  top: calc(var(--d) - var(--h) / 2);
+  width: var(--w);
+  height: var(--h);
+  transform: translateZ(calc(var(--h) / 2)) rotateX(90deg);
+}
+.lado {
+  left: calc(var(--w) - var(--h) / 2);
+  top: 0;
+  width: var(--h);
+  height: var(--d);
+  transform: translateZ(calc(var(--h) / 2)) rotateY(90deg);
+}
 
-/* Placa del dock: siempre presente */
-.placa { --alto: 12cqi; --color: var(--papel); }
-.placa .cara { border: 1px solid var(--asfalto); border-radius: var(--radio-dock); }
+.base { --w: 64px; --d: 100px; --h: 14px; --x: 0px; --y: 0px; }
+.base .tapa { background: linear-gradient(160deg, var(--dock-tapa-1), var(--dock-tapa-2)); }
+.base .frente { background: var(--dock-frente); }
+.base .lado { background: var(--dock-lado); }
 
-/* Libre: hueco hundido con borde verde dock */
-.dock-libre .placa .cima { background: var(--hueco-hondo); border: 3px solid var(--verde-dock); }
-.dock-libre .placa .cima::after { content: none; }
-
-/* Vehículo encima de la placa */
-.vehiculo { --base: 42cqi; }
-
-/* Bici: bloque asfalto que sobresale del dock */
-.dock-bici .vehiculo { --alto: 72cqi; --color: var(--asfalto); }
-.dock-bici .vehiculo .cara { border-radius: var(--radio-dock); }
-
-/* Patinete: contorno con la batería como nivel de líquido */
-.dock-patinete .vehiculo { --alto: 96cqi; --color: var(--papel); }
-.dock-patinete .vehiculo .cara { border: 2px solid var(--asfalto); }
-.dock-patinete .vehiculo .frente { overflow: hidden; }
-.nivel {
+.luz {
   position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: var(--nivel);
-  background: var(--verde-dock);
+  top: 8px;
+  left: calc(50% - 13px);
+  width: 26px;
+  height: 5px;
+  border-radius: 9px;
+  background: var(--dock-luz-apagada);
 }
-.dock-bateria-baja .nivel { background: var(--ambar-bateria); }
+.luz-libre { background: var(--verde-2); box-shadow: 0 0 14px 2px var(--verde-2); }
+.luz-reservado { background: var(--ambar); box-shadow: 0 0 14px 2px var(--ambar); }
+.luz-bateria-baja { background: var(--rojo); box-shadow: 0 0 14px 2px var(--rojo); }
+.luz-averiado { background: var(--rojo); box-shadow: 0 0 14px 2px var(--rojo); animation: parpadeo 1.4s steps(2) infinite; }
+@keyframes parpadeo { 50% { opacity: .35; } }
 
-/* Averiado: franja rojo avería inclinada sobre la placa */
-.dock-averiado .placa .cara { border-color: var(--rojo-averia); }
-.franja {
-  position: absolute;
-  left: 8cqi;
-  right: 8cqi;
-  bottom: 46cqi;
-  height: 14cqi;
-  background: var(--rojo-averia);
-  border-radius: var(--radio-dock);
-  transform: rotate(-50deg);
-}
-
-/* Reservado: el vehículo sale del dock, gira y queda marcado (subrayado, no solo color) */
-.dock-reservado .vehiculo {
-  transform: translateY(-34cqi) rotateX(-24deg) rotateY(-14deg);
-}
-.dock-reservado::after {
-  content: "";
-  position: absolute;
-  left: 12cqi;
-  right: 12cqi;
-  bottom: 6cqi;
-  height: 8cqi;
-  background: var(--azul-senal);
-  border-radius: var(--radio-dock);
-}
-
-/* Movimiento 1: al abrir, los docks se rellenan de izquierda a derecha (300 ms en total, una vez) */
-@keyframes entrada {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.dock {
-  animation: entrada 120ms ease-out both;
-  animation-delay: calc(var(--indice) * 180ms / var(--total));
-}
-
-/* Movimiento 2: al reservar, el vehículo se eleva y gira (400 ms) */
-@keyframes salir {
-  from { transform: rotateX(-24deg) rotateY(-40deg); }
-}
-.dock-reservado .vehiculo { animation: salir 400ms ease-out both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .dock, .dock-reservado .vehiculo { animation: none; }
-}
+.vehiculo { --w: 46px; --d: 70px; --h: 22px; --x: 9px; --y: 15px; --z: 14px; color: var(--tinta); }
+.vehiculo .tapa { background: linear-gradient(var(--blanco), var(--veh-tapa-2)); }
+.vehiculo .tapa svg { width: 30px; height: 48px; }
+.vehiculo.bici .frente { background: var(--bici-frente); }
+.vehiculo.bici .lado { background: var(--bici-lado); }
+.vehiculo.patinete .frente { background: var(--patinete-frente); }
+.vehiculo.patinete .lado { background: var(--patinete-lado); }
+.vehiculo.reservado .frente { background: var(--reservado-frente); }
+.vehiculo.reservado .lado { background: var(--reservado-lado); }
+.vehiculo.averiado .frente { background: var(--averiado-frente); }
+.vehiculo.averiado .lado { background: var(--averiado-lado); }
