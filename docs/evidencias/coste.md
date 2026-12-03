@@ -84,9 +84,7 @@ hackathon es de 50 $ por máquina. Solo se ha podido ejecutar en la máquina de 
 | P3 Izan | Izan Pinto Fortea | 33,02 | 66 % | [PENDIENTE] | consola de Anthropic, 3 dic |
 | P4 Mario | Mario Merino Martín | 5,03 | 10 % | 5 | budget.js report en su máquina, 3 dic 17:03 (la sesión de Opus de la revisión final puede estar infracontada) |
 | P5 Enric | Enric Hernández Minaya | 7,86 | 16 % | [PENDIENTE] | dato facilitado por Enric, 3 dic 17:05 |
-| Total del equipo | | [PENDIENTE] | | | |
-
-Suma parcial sin Izan: 63,43 USD (Sergio 46,14 + Enric 7,86 + Mario 5,03 + Jaume 4,40)
+| Total del equipo | | 96,45 | | | suma de las cinco filas (Sergio 46,14 + Izan 33,02 + Enric 7,86 + Mario 5,03 + Jaume 4,40) |
 
 budget.js registró 24,96 $ en las sesiones de esta máquina; la diferencia son sesiones de otros días y de otras carpetas.
 
