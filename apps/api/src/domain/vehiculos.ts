@@ -40,8 +40,10 @@ export function reservable(v: VehiculoPresente): boolean {
   return v.estado === "DISPONIBLE" && !bateriaBaja(v);
 }
 
-export type VehiculoVista = VehiculoPresente & { reservable: boolean; bateriaBaja: boolean };
+export type VehiculoVista<T = VehiculoPresente> = T & { reservable: boolean; bateriaBaja: boolean };
 
-export function conMarcas(v: VehiculoPresente): VehiculoVista {
-  return { ...v, reservable: reservable(v), bateriaBaja: bateriaBaja(v) };
+/** Admite vehículos en uso (estacionId null) al ser genérica sobre la entrada. */
+export function conMarcas<T extends Omit<VehiculoPresente, "estacionId">>(v: T): VehiculoVista<T> {
+  const base = v as unknown as VehiculoPresente;
+  return { ...v, reservable: reservable(base), bateriaBaja: bateriaBaja(base) };
 }

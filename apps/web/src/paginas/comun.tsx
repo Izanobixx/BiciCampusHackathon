@@ -8,13 +8,13 @@ export function navegar(ruta: string) {
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
-export function Enlace({ a, className, actual, children }: { a: string; className?: string; actual?: boolean; children: ReactNode }) {
+export function Enlace({ a, className, actual, etiqueta, children }: { a: string; className?: string; actual?: boolean; etiqueta?: string; children: ReactNode }) {
   const pulsar = (e: MouseEvent) => {
     e.preventDefault();
     navegar(a);
   };
   return (
-    <a href={a} className={className} aria-current={actual ? "page" : undefined} onClick={pulsar}>
+    <a href={a} className={className} aria-label={etiqueta} aria-current={actual ? "page" : undefined} onClick={pulsar}>
       {children}
     </a>
   );
@@ -43,10 +43,10 @@ const AVISOS: Record<string, string> = {
   PARAMETRO_INVALIDO: "Algún filtro no es válido. La batería va de 0 a 100.",
 };
 
-export function Aviso({ code, children }: { code: string; children?: ReactNode }) {
+export function Aviso({ code, mensaje, children }: { code: string; mensaje?: string; children?: ReactNode }) {
   return (
     <div className="aviso vidrio">
-      <p role="status">{AVISOS[code] ?? "No hemos podido cargar los datos. Inténtalo de nuevo."}</p>
+      <p role="status">{mensaje ?? AVISOS[code] ?? "No hemos podido cargar los datos. Inténtalo de nuevo."}</p>
       {children}
     </div>
   );
