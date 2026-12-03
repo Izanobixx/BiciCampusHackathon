@@ -17,10 +17,12 @@ CREATE TABLE estaciones (
   id TEXT PRIMARY KEY, nombre TEXT NOT NULL,
   capacidad INTEGER NOT NULL, activa INTEGER NOT NULL
 );
+CREATE TABLE zonas (id TEXT PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL);
 CREATE TABLE vehiculos (
   id TEXT PRIMARY KEY, tipo TEXT NOT NULL,
   estacion_id TEXT REFERENCES estaciones(id),
-  estado TEXT NOT NULL, bateria INTEGER
+  estado TEXT NOT NULL, bateria INTEGER,
+  zona_id TEXT REFERENCES zonas(id)
 );
 CREATE TABLE incidencias (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,7 +40,8 @@ CREATE TABLE prestamos (
   destino_id TEXT REFERENCES estaciones(id),
   inicio TEXT NOT NULL, fin TEXT,
   estado TEXT NOT NULL, excedido INTEGER NOT NULL DEFAULT 0,
-  importe_cent INTEGER NOT NULL DEFAULT 0, recargo_cent INTEGER NOT NULL DEFAULT 0
+  importe_cent INTEGER NOT NULL DEFAULT 0, recargo_cent INTEGER NOT NULL DEFAULT 0,
+  zona_id TEXT REFERENCES zonas(id)
 );
 CREATE TABLE reservas (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

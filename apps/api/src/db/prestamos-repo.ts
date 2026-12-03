@@ -6,10 +6,11 @@ export interface VehiculoFila {
   estado: string;
   bateria: number | null;
   estacion_id: string | null;
+  tipo: string;
 }
 
 export function leerVehiculo(db: Db, id: string): VehiculoFila | undefined {
-  return db.prepare("SELECT id, estado, bateria, estacion_id FROM vehiculos WHERE id = ?").get(id) as
+  return db.prepare("SELECT id, estado, bateria, estacion_id, tipo FROM vehiculos WHERE id = ?").get(id) as
     | VehiculoFila
     | undefined;
 }
@@ -57,24 +58,39 @@ export function finalizarPrestamo(
   p: {
     id: number;
     vehiculoId: string;
-    destinoId: string;
+    destinoId: string | null;
+    zonaId: string | null;
     fin: Date;
     excedido: boolean;
     bateria: number | null;
-    estadoVehiculo: "DISPONIBLE" | "AVERIADO";
+    estadoVehiculo: "DISPONIBLE" | "AVERIADO" | "FUERA_DE_ESTACION";
     importeCent: number;
     recargoCent: number;
   },
 ) {
   db.prepare(
-    "UPDATE prestamos SET estado = 'FINALIZADO', fin = ?, destino_id = ?, excedido = ?, importe_cent = ?, recargo_cent = ? WHERE id = ?",
-  ).run(p.fin.toISOString(), p.destinoId, p.excedido ? 1 : 0, p.importeCent, p.recargoCent, p.id);
-  db.prepare("UPDATE vehiculos SET estado = ?, estacion_id = ?, bateria = ? WHERE id = ?").run(
+    "UPDATE prestamos SET estado = 'FINALIZADO', fin = ?, destino_id = ?, zona_id = ?, excedido = ?, importe_cent = ?, recargo_cent = ? WHERE id = ?",
+  ).run(p.fin.toISOString(), p.destinoId, p.zonaId, p.excedido ? 1 : 0, p.importeCent, p.recargoCent, p.id);
+  db.prepare("UPDATE vehiculos SET estado = ?, estacion_id = ?, zona_id = ?, bateria = ? WHERE id = ?").run(
     p.estadoVehiculo,
     p.destinoId,
+    p.zonaId,
     p.bateria,
     p.vehiculoId,
   );
+}
+
+/** Fin de las devoluciones libres hechas (FINALIZADO con zona) del usuario [CR1-C6]. */
+export function finalesLibresDe(db: Db, usuarioId: string): Date[] {
+  const filas = db
+    .prepare("SELECT fin FROM prestamos WHERE usuario_id = ? AND estado = 'FINALIZADO' AND zona_id IS NOT NULL AND fin IS NOT NULL")
+    .all(usuarioId) as { fin: string }[];
+  return filas.map((f) => new Date(f.fin));
+}
+
+/** Recoger: DISPONIBLE en la estación, sin zona, batería intacta [CR1-C7]. */
+export function recogerVehiculo(db: Db, id: string, estacionId: string) {
+  db.prepare("UPDATE vehiculos SET estado = 'DISPONIBLE', estacion_id = ?, zona_id = NULL WHERE id = ?").run(estacionId, id);
 }
 
 export function reservasActivas(db: Db, usuarioId: string) {
@@ -172,9 +188,9 @@ export function marcarAvisada(db: Db, id: number) {
 
 export function leerVehiculoVista(db: Db, id: string) {
   return db
-    .prepare("SELECT id, tipo, estacion_id AS estacionId, estado, bateria FROM vehiculos WHERE id = ?")
+    .prepare("SELECT id, tipo, estacion_id AS estacionId, zona_id AS zonaId, estado, bateria FROM vehiculos WHERE id = ?")
     .get(id) as
-    | { id: string; tipo: string; estacionId: string | null; estado: string; bateria: number | null }
+    | { id: string; tipo: string; estacionId: string | null; zonaId: string | null; estado: string; bateria: number | null }
     | undefined;
 }
 

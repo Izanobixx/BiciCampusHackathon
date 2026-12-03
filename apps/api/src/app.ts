@@ -11,6 +11,7 @@ import { prestamos } from "./routes/prestamos.js";
 import { salud } from "./routes/salud.js";
 import { usuarios } from "./routes/usuarios.js";
 import { vehiculos } from "./routes/vehiculos.js";
+import { zonas } from "./routes/zonas.js";
 
 export type PoliticaBloqueo = typeof politicaPorDefecto;
 
@@ -29,6 +30,7 @@ export function crearApp(db: Db, deps: { politicaBloqueo?: PoliticaBloqueo } = {
     usuarios(db),
     mantenimiento(db),
     panel(db),
+    zonas(db),
   );
 
   app.use((_req, _res, next) => next(new ErrorNegocio("NO_ENCONTRADO", "Recurso no encontrado")));

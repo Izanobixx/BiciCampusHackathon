@@ -1,8 +1,10 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { Db } from "../db/conexion.js";
-import { estacionActiva, vehiculosEnEstacionesActivas } from "../db/consultas.js";
-import { expiraEn, validarAcceso, type Accion } from "../domain/prestamos.js";
+import { estacionActiva, leerEstacion, vehiculosCatalogo, vehiculosPresentes } from "../db/consultas.js";
+import { rolDeUsuario } from "../db/incidencias-repo.js";
+import { exigirOperario } from "../domain/incidencias.js";
+import { expiraEn, puedeRecoger, validarAcceso, type Accion } from "../domain/prestamos.js";
 import * as repo from "../db/prestamos-repo.js";
 import { conMarcas, filtrarVehiculos, filtrosVehiculos } from "../domain/vehiculos.js";
 import { ordenarVehiculos } from "../domain/ordenacion.js";
@@ -11,6 +13,7 @@ import { ErrorNegocio } from "../errors.js";
 import type { PoliticaBloqueo } from "../app.js";
 
 const idSchema = z.string().regex(/^[BP]-\d{3}$/);
+const recogerSchema = z.object({ estacionId: z.string().regex(/^ST-\d{2}$/) });
 
 // Los 422 de valores inválidos y el orden estable son de e1-contrato.
 export function vehiculos(db: Db, politicaBloqueo: PoliticaBloqueo) {
@@ -23,7 +26,7 @@ export function vehiculos(db: Db, politicaBloqueo: PoliticaBloqueo) {
     if (filtros.estacionId !== undefined && !estacionActiva(db, filtros.estacionId)) {
       throw new ErrorNegocio("NO_ENCONTRADO", "Estación no encontrada");
     }
-    const lista = ordenarVehiculos(filtrarVehiculos(vehiculosEnEstacionesActivas(db, filtros.estacionId), filtros));
+    const lista = ordenarVehiculos(filtrarVehiculos(vehiculosCatalogo(db, filtros.estacionId, filtros.estado), filtros));
     res.json({ total: lista.length, vehiculos: lista.map(conMarcas) });
   });
 
@@ -39,6 +42,27 @@ export function vehiculos(db: Db, politicaBloqueo: PoliticaBloqueo) {
       reservadoPor: repo.reservadoPor(db, v.id),
       reservaMin: negocio.reservaMin,
     });
+  });
+
+  router.post("/vehiculos/:id/recoger", (req, res) => {
+    if (!req.usuario) throw new ErrorNegocio("PARAMETRO_INVALIDO", "Usuario no válido");
+    exigirOperario(rolDeUsuario(db, req.usuario));
+    const id = idSchema.safeParse(req.params.id);
+    const cuerpo = recogerSchema.safeParse(req.body ?? {});
+    if (!id.success || !cuerpo.success) {
+      throw new ErrorNegocio("PARAMETRO_INVALIDO", "Identificador de vehículo o estación no válido");
+    }
+    const estacionId = cuerpo.data.estacionId;
+    const salida = db.transaction(() => {
+      const v = repo.leerVehiculo(db, id.data);
+      if (!v) throw new ErrorNegocio("NO_ENCONTRADO", "Vehículo no encontrado");
+      const estacion = leerEstacion(db, estacionId);
+      if (!estacion) throw new ErrorNegocio("NO_ENCONTRADO", "Estación no encontrada");
+      puedeRecoger(v, { estacion, presentes: vehiculosPresentes(db, estacionId).length });
+      repo.recogerVehiculo(db, v.id, estacionId);
+      return { vehiculo: { id: v.id, estado: "DISPONIBLE", estacionId, zonaId: null, bateria: v.bateria } };
+    })();
+    res.json(salida);
   });
 
   function operar(accion: Accion) {
