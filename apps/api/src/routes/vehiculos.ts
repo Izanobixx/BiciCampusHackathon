@@ -5,6 +5,7 @@ import { estacionActiva, vehiculosEnEstacionesActivas } from "../db/consultas.js
 import { expiraEn, validarAcceso, type Accion } from "../domain/prestamos.js";
 import * as repo from "../db/prestamos-repo.js";
 import { conMarcas, filtrarVehiculos, filtrosVehiculos } from "../domain/vehiculos.js";
+import { ordenarVehiculos } from "../domain/ordenacion.js";
 import { ErrorNegocio } from "../errors.js";
 import type { PoliticaBloqueo } from "../app.js";
 
@@ -15,11 +16,13 @@ export function vehiculos(db: Db, politicaBloqueo: PoliticaBloqueo) {
   const router = Router();
 
   router.get("/vehiculos", (req, res) => {
-    const filtros = filtrosVehiculos.parse(req.query);
+    const parsed = filtrosVehiculos.safeParse(req.query);
+    if (!parsed.success) throw new ErrorNegocio("PARAMETRO_INVALIDO", "Parámetros de búsqueda no válidos");
+    const filtros = parsed.data;
     if (filtros.estacionId !== undefined && !estacionActiva(db, filtros.estacionId)) {
       throw new ErrorNegocio("NO_ENCONTRADO", "Estación no encontrada");
     }
-    const lista = filtrarVehiculos(vehiculosEnEstacionesActivas(db, filtros.estacionId), filtros);
+    const lista = ordenarVehiculos(filtrarVehiculos(vehiculosEnEstacionesActivas(db, filtros.estacionId), filtros));
     res.json({ total: lista.length, vehiculos: lista.map(conMarcas) });
   });
 
