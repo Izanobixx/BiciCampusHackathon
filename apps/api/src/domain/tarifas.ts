@@ -1,3 +1,4 @@
+import { ErrorNegocio } from "../errors.js";
 import { negocio } from "./negocio.js";
 
 export type TipoBono = "BASICO" | "PLUS";
@@ -43,6 +44,40 @@ export interface EntradaCobro {
   bono: TipoBono | null;
   yaPagadoHoy: number;
   excedido: boolean;
+}
+
+/** [E3-R6] Fecha YYYY-MM-DD de calendario real, o null. */
+export function parsearFechaBono(s: unknown): Date | null {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const d = new Date(`${s}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s ? null : d;
+}
+
+/** [E3-R6] Último día del bono: desde + (bonoDias - 1) días, en UTC. */
+export function finDeBono(desde: string): string {
+  const d = new Date(`${desde}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + negocio.bonoDias - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/** [E3-R7] Solape con extremos incluidos. */
+export function solapaBono(nuevo: { desde: string; hasta: string }, existentes: readonly { inicio: string; fin: string }[]): boolean {
+  return existentes.some((b) => nuevo.desde <= b.fin && b.inicio <= nuevo.hasta);
+}
+
+/** [E3-R6] [E3-R7] Orden: PARAMETRO_INVALIDO, FECHA_NO_PERMITIDA, BONO_YA_ACTIVO. */
+export function validarContratoBono(
+  entrada: { tipo?: unknown; desde?: unknown },
+  bonos: readonly { inicio: string; fin: string }[],
+  hoy: string,
+): { tipo: TipoBono; desde: string; hasta: string } {
+  if (entrada.tipo !== "BASICO" && entrada.tipo !== "PLUS") throw new ErrorNegocio("PARAMETRO_INVALIDO", "Tipo de bono no válido");
+  if (parsearFechaBono(entrada.desde) === null) throw new ErrorNegocio("PARAMETRO_INVALIDO", "Fecha de inicio no válida");
+  const desde = entrada.desde as string;
+  if (desde < hoy) throw new ErrorNegocio("FECHA_NO_PERMITIDA", "El bono no puede empezar en el pasado");
+  const hasta = finDeBono(desde);
+  if (solapaBono({ desde, hasta }, bonos)) throw new ErrorNegocio("BONO_YA_ACTIVO", "Ya tienes un bono en ese periodo");
+  return { tipo: entrada.tipo, desde, hasta };
 }
 
 /** [E3-R1] a [E3-R4]: minutos, tarifa, bono, tope, recargo aparte, total. */

@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { Db } from "../db/conexion.js";
-import { prestamosFinalizadosDe } from "../db/prestamos-repo.js";
+import { bonosDe, crearBono, prestamosFinalizadosDe } from "../db/prestamos-repo.js";
+import { diaLocalMadrid, validarContratoBono } from "../domain/tarifas.js";
 import { construirCsv, formatearFechaLocal, ordenarViajes, COLUMNAS_VIAJES } from "../domain/exportacion.js";
 import { ErrorNegocio } from "../errors.js";
 
@@ -25,6 +26,15 @@ export function usuarios(db: Db) {
       .set("Content-Type", "text/csv; charset=utf-8")
       .set("Content-Disposition", 'attachment; filename="viajes.csv"')
       .send(Buffer.from(construirCsv(filas), "utf8"));
+  });
+  r.post("/usuarios/:id/bonos", (req, res) => {
+    if (!req.usuario) throw new ErrorNegocio("PARAMETRO_INVALIDO", "Falta la cabecera X-Usuario");
+    if (req.usuario !== req.params.id) throw new ErrorNegocio("NO_ES_TITULAR", "Solo el titular puede contratar su bono");
+    const cuerpo = z.object({ tipo: z.unknown(), desde: z.unknown() }).safeParse(req.body);
+    if (!cuerpo.success) throw new ErrorNegocio("PARAMETRO_INVALIDO", "Cuerpo no válido");
+    const bono = validarContratoBono(cuerpo.data, bonosDe(db, req.usuario), diaLocalMadrid(req.now));
+    crearBono(db, req.usuario, bono.tipo, bono.desde, bono.hasta);
+    res.status(201).json({ bono });
   });
   return r;
 }

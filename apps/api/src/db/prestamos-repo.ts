@@ -40,6 +40,10 @@ export function bonosDe(db: Db, usuarioId: string) {
   }[];
 }
 
+export function crearBono(db: Db, usuarioId: string, tipo: "BASICO" | "PLUS", inicio: string, fin: string) {
+  db.prepare("INSERT INTO bonos (usuario_id, tipo, inicio, fin) VALUES (?, ?, ?, ?)").run(usuarioId, tipo, inicio, fin);
+}
+
 export function tipoDeVehiculo(db: Db, id: string): "BICI" | "PATINETE" {
   const f = db.prepare("SELECT tipo FROM vehiculos WHERE id = ?").get(id) as { tipo: "BICI" | "PATINETE" };
   return f.tipo;
