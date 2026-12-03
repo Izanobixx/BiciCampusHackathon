@@ -1,15 +1,8 @@
 {
   "ruta": "docs/memoria/decisiones.md",
-<<<<<<< HEAD
-  "sha256": "a35ca873d4f4da2e9c4840596a7f53b0840f110279e0ff9b6d7feb00480ecbf0",
+  "sha256": "35097b41eaacfb8e5bd18e00b165a3ec840b227427e3bc6a8ab1d021764c8145",
   "tipo": "humano",
   "por": "Izan Pinto Fortea",
-  "fecha": "2026-12-03T11:43:45.797Z",
-=======
-  "sha256": "c435628cb67a3d0cae30a00fe58e3672e2bd7b6091ec6ee734686d855ce64474",
-  "tipo": "humano",
-  "por": "Izan Pinto Fortea",
-  "fecha": "2026-12-03T11:52:33.894Z",
->>>>>>> main
+  "fecha": "2026-12-03T12:09:34.278Z",
   "nota": ""
 }
