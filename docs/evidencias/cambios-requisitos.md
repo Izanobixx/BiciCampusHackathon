@@ -21,7 +21,7 @@ docs/trabajo/impacto-CRn.json, de docs/memoria/decisiones.md y de git log. Donde
 | Decisiones | D-051 a D-067 (17) | D-069 y D-090 a D-096 (8) |
 | Changes del plan | 2 (46 de coste estimado) | 10 (37 de coste estimado) |
 | Coste (medir.mjs) | 11,78 $ | 2,59 $ |
-| Construido | cr1-devolucion-libre, en curso | ninguno todavía |
+| Construido | cr1-devolucion-libre, fusionado (PR 151) | ninguno todavía |
 | Recortado | cr1-recargo-libre | nada |
 
 ## Cómo entró cada CR por /cambio
@@ -119,7 +119,7 @@ CR1 (docs/trabajo/historias-CR1.md y plan-CR1.md, sellados el día 3 a las 12:40
 
 | change | ola | historias | coste | carril | estado |
 |---|---|---|---|---|---|
-| cr1-devolucion-libre | 0 | 24 (US-119 a US-134 NUEVA, y US-2, US-3, US-5, US-6, US-8, US-23, US-34, US-35 MODIFICADA) | 39 | Enric | en curso |
+| cr1-devolucion-libre | 0 | 24 (US-119 a US-134 NUEVA, y US-2, US-3, US-5, US-6, US-8, US-23, US-34, US-35 MODIFICADA) | 39 | Enric | fusionado |
 | cr1-recargo-libre | 1 | 5 (US-135 y US-136 NUEVA, y US-44, US-45, US-46 MODIFICADA) | 7 | Izan | recortado |
 
 CR2 (docs/trabajo/historias-CR2.md y plan-CR2.md, sellados el día 3 a las 10:44): 19 historias NUEVA (US-100 a US-118) en
@@ -140,10 +140,18 @@ primero fue el formato real de CR1 (commit 53db151, PR 8, día 2 a las 18:35).
 
 ## Qué se construyó y qué se recortó
 
-- Construido, en curso: cr1-devolucion-libre (24 historias, coste estimado 39). Su rama existe en el remoto, con los
-  commits c9b6285 (spec), 8c8ce1f y f8cca77 (spec sellada por Izan). La spec tiene 7 requisitos MODIFIED y 17 ADDED, con
-  161 escenarios (cifras dadas por el equipo, no recontadas en el repo). Se estaba construyendo a las 15:10. Estado
-  final: [PENDIENTE: se actualiza a las 16:30].
+- Construido y fusionado: cr1-devolucion-libre (24 historias, coste estimado 39). Estado final según git y los informes:
+  - Spec: c9b6285 (spec) y 8c8ce1f y f8cca77 (spec sellada por Izan). 7 requisitos MODIFIED y 17 ADDED (cifra del
+    equipo, no recontada aquí).
+  - Código: 50281a6 feat(estaciones,prestamos): US-119 a US-134 devolución libre, zonas y recoger [CR1-C1..C8], y b35ea0e
+    (fix de fixtures unitarios para que compile el build). Tests, QA, sellos e informes en 7e97a88 (15:21).
+  - Medición (medicion.csv): 25,4 minutos, del 2026-12-03 14:56 al 15:21. Coste 4,21 $ (ficha de medir.mjs).
+  - QA (docs/trabajo/qa-cr1-devolucion-libre.md): VEREDICTO APROBADO. 161 escenarios (71 en specs/estaciones y 90 en
+    specs/prestamos) y 161 tests con título idéntico; vitest del change 161 de 161; npm test: 614 tests de api, 70 de
+    web y 180 del sistema, sin fallos. Un hallazgo ALTA previo (el build fallaba por zonaId en dos fixtures unitarios)
+    quedó resuelto; el informe lista 4 hallazgos BAJA.
+  - Integración: PR 151, fusionada el 2026-12-03 a las 14:40 UTC (15:40 Madrid), merge 3224bc2. El change se archivó en
+    la PR 152 (f07f9b0).
 - Recortado: cr1-recargo-libre (5 historias, coste estimado 7, depende de cr1-devolucion-libre). Cubre CR1-C5 y el delta
   de E3-R3 y E3-R4 (el recargo de 100 céntimos que no se descuenta con bono ni cuenta para el tope; D-053 y D-065).
   Motivo del recorte (dado por el equipo; el repo no lo guarda en decisiones.md, en el plan ni en un commit): "Decisión

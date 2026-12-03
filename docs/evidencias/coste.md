@@ -76,7 +76,7 @@ hackathon es de 50 $ por máquina. Solo se ha podido ejecutar en la máquina de 
 | persona | git user.name | gasto (USD) | de 50 USD | sesiones | fuente |
 |---|---|---|---|---|---|
 | P1 Jaume | Jaume | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
-| P2 Sergio | Sergasgr | 22,42 | 45 % | 25 | budget.js report, máquina de esta sesión, 2026-12-03 |
+| P2 Sergio | Sergasgr | 24,96 | 50 % | 25 | budget.js report, máquina de esta sesión, 2026-12-03 |
 | P3 Izan | Izan Pinto Fortea | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
 | P4 Mario | Mario Merino Martín | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
 | P5 Enric | Enric Hernández Minaya | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |

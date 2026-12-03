@@ -135,6 +135,36 @@ rama.
 - Regla: el historiador agrupa historias por capacidad y por dependencia, no una por change. [PENDIENTE] si plan.mjs
   debe avisar de changes con una sola historia: hoy plan-CR2.md tiene varios y no avisa.
 
+### 10. npm run dev fallaba con la base vacía y con una base antigua
+
+- Qué pasó (relato del equipo): en una carpeta limpia, `npm run dev` arrancaba con la base de datos vacía; con una base
+  antigua, la API respondía 500.
+- Arreglo: commit e0a9c33 ("fix: npm run dev siembra la base antes de arrancar", PR 153, 15:47): package.json añade
+  `"predev": "npm run seed"`, así que `npm run dev` siembra siempre antes de arrancar. Sigue a la lección 7 (a7f989c,
+  que arregló que solo arrancara la API).
+- Regla: probar el arranque en una carpeta limpia y con una base vieja antes de dar por buena una demo. Qué mensaje
+  exacto daba el 500: [PENDIENTE], el repo no lo guarda.
+
+### 11. El programador paró en SPEC-DESVIADA en lugar de tocar un test sellado
+
+- Qué pasó (relato del equipo): en CR1 el programador llegó a 160 de 161 tests en verde y se detuvo en SPEC-DESVIADA en
+  vez de editar el test sellado que fallaba; el autor-tests corrigió el test.
+- Lo que se ve en el repo: el sello del test es de tipo `auto` (el hook del autor-tests) a las 14:17 UTC (15:17), tras el
+  commit 50281a6 de las 15:15 que añade el test, y el QA final da 161 de 161 (qa-cr1-devolucion-libre.md). El repo no
+  conserva el parte de SPEC-DESVIADA ni la cuenta de 160: [PENDIENTE]. SPEC-DESVIADA solo aparece definido en
+  docs/borradores/construccion.md.
+- Regla: es el comportamiento que queremos. El programador no toca tests ni spec; si un test sellado y la spec no
+  casan, para y lo decide una persona, y quien corrige el test es el autor-tests, que lo vuelve a sellar.
+
+### 12. e3-tarifas y e4-efectos se integraron en una sola PR
+
+- Qué pasó: por separado rompían un test de E4. La PR 146 se titula "e4-efectos (incluye e3-tarifas)" y su descripción
+  dice: "El sistema detectó el fallo de integración E3 y E4 en e4-panel [US-61] CA8 y se resolvió en este change". Se
+  fusionó el 2026-12-03 a las 13:51 UTC (14:51 Madrid), con el commit d8e343f ("US-71 anulaCobro en devolver y merge de
+  e3-tarifas"). La PR 147 añadió después los sellos y el informe de QA de e4-efectos.
+- Regla: dos changes que se tocan en el mismo cálculo (aquí, el cobro de devolver) se integran y se prueban juntos antes
+  de fusionar; si cada uno pasa su QA por separado, no basta. Es la lección 5 aplicada a las PR.
+
 ## Qué más cambiaríamos
 
 - Sellos: 16 de los 56 sellos de docs/aprobaciones aparecen ROTOS en node scripts/panel.mjs (40 intactos). La mayoría
