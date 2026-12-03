@@ -140,8 +140,10 @@ primero fue el formato real de CR1 (commit 53db151, PR 8, día 2 a las 18:35).
 
 ## Qué se construyó y qué se recortó
 
-- Construido, en curso: cr1-devolucion-libre (24 historias, coste estimado 39). A la fecha de esta ficha no existe aún
-  openspec/changes/cr1-devolucion-libre ni una rama con su nombre en el repo local: [PENDIENTE] estado real.
+- Construido, en curso: cr1-devolucion-libre (24 historias, coste estimado 39). Su rama existe en el remoto, con los
+  commits c9b6285 (spec), 8c8ce1f y f8cca77 (spec sellada por Izan). La spec tiene 7 requisitos MODIFIED y 17 ADDED, con
+  161 escenarios (cifras dadas por el equipo, no recontadas en el repo). Se estaba construyendo a las 15:10. Estado
+  final: [PENDIENTE: se actualiza a las 16:30].
 - Recortado: cr1-recargo-libre (5 historias, coste estimado 7, depende de cr1-devolucion-libre). Cubre CR1-C5 y el delta
   de E3-R3 y E3-R4 (el recargo de 100 céntimos que no se descuenta con bono ni cuenta para el tope; D-053 y D-065).
   Motivo del recorte (dado por el equipo; el repo no lo guarda en decisiones.md, en el plan ni en un commit): "Decisión
