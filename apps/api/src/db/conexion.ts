@@ -44,7 +44,8 @@ CREATE TABLE reservas (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   usuario_id TEXT NOT NULL REFERENCES usuarios(id),
   vehiculo_id TEXT NOT NULL REFERENCES vehiculos(id),
-  creada TEXT NOT NULL, expira TEXT NOT NULL, estado TEXT NOT NULL
+  creada TEXT NOT NULL, expira TEXT NOT NULL, estado TEXT NOT NULL,
+  avisada INTEGER NOT NULL DEFAULT 0
 );
 `;
 

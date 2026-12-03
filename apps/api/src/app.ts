@@ -4,6 +4,7 @@ import { ErrorNegocio } from "./errors.js";
 import { reloj, usuario } from "./middleware.js";
 import { politicaBloqueo as politicaPorDefecto } from "./domain/extensiones.js";
 import { estaciones } from "./routes/estaciones.js";
+import { mantenimiento } from "./routes/mantenimiento.js";
 import { prestamos } from "./routes/prestamos.js";
 import { salud } from "./routes/salud.js";
 import { usuarios } from "./routes/usuarios.js";
@@ -23,6 +24,7 @@ export function crearApp(db: Db, deps: { politicaBloqueo?: PoliticaBloqueo } = {
     vehiculos(db, deps.politicaBloqueo ?? politicaPorDefecto),
     prestamos(db),
     usuarios(db),
+    mantenimiento(db),
   );
 
   app.use((_req, _res, next) => next(new ErrorNegocio("NO_ENCONTRADO", "Recurso no encontrado")));
