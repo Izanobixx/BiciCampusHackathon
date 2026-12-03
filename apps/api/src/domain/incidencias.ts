@@ -97,6 +97,21 @@ export function estadoTrasGrave(estado: string): string {
   return estado === "EN_USO" ? estado : "AVERIADO";
 }
 
+// [E4-R5]
+export function estadoAlDevolver(gravesSinResolver: number): "DISPONIBLE" | "AVERIADO" {
+  return gravesSinResolver > 0 ? "AVERIADO" : "DISPONIBLE";
+}
+
+// [E4-R11]
+export function debeLiberarse(estadoVehiculo: string, gravesSinResolver: number): boolean {
+  return estadoVehiculo === "AVERIADO" && gravesSinResolver === 0;
+}
+
+// [E4-R7]
+export function anulaCobro(gravesTitular: readonly { creada: string }[], inicio: Date): boolean {
+  return gravesTitular.some((g) => new Date(g.creada).getTime() >= inicio.getTime());
+}
+
 // [E4-R8]
 export function exigirOperario(rol: string | undefined): void {
   if (rol !== "OPERARIO") throw new ErrorNegocio("ROL_NO_AUTORIZADO", "Solo un operario puede gestionar la cola");

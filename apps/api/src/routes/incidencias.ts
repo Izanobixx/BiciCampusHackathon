@@ -6,6 +6,7 @@ import { leerVehiculo } from "../db/prestamos-repo.js";
 import {
   ESTADOS_INCIDENCIA,
   TIPOS,
+  debeLiberarse,
   estadoTrasGrave,
   exigirOperario,
   gravedadDeTipo,
@@ -110,6 +111,11 @@ export function incidencias(db: Db) {
       if (!actual) throw new ErrorNegocio("NO_ENCONTRADO", "Incidencia no encontrada");
       transicionValida(actual.estado as EstadoIncidencia, p.data);
       repo.cambiarEstado(db, n, p.data);
+      if (p.data === "RESUELTA") {
+        if (actual.tipo === "BATERIA") repo.recargarBateria(db, actual.vehiculoId);
+        const v = leerVehiculo(db, actual.vehiculoId);
+        if (v && debeLiberarse(v.estado, repo.gravesSinResolver(db, v.id))) repo.liberarVehiculo(db, v.id);
+      }
       return { ...actual, estado: p.data };
     })();
     res.json({ incidencia: aJson(incidencia) });
