@@ -23,6 +23,12 @@ nav { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: v
   text-decoration: none;
   font: 600 16px var(--display);
 }
+@media (max-width: 400px) {
+  .barra { gap: 8px; padding: 6px 6px 6px 12px; }
+  .marca { font-size: 17px; }
+  nav { gap: 2px; padding: 3px; }
+  .pestana { padding: 8px 10px; font-size: 14px; }
+}
 .pestana[aria-current="page"] { background: var(--blanco); color: var(--tinta); box-shadow: var(--sombra-pildora); }
 
 .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px; }
