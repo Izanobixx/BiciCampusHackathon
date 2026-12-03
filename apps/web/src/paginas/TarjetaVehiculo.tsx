@@ -1,11 +1,11 @@
 import type { Vehiculo } from "../api";
 import { IconoVehiculo } from "../estilo/FilaDocks";
+import { Enlace } from "./comun";
 
 const ESTADO = { DISPONIBLE: "Libre", RESERVADO: "Reservado", AVERIADO: "Averiado", EN_USO: "En uso" } as const;
 
 export function TarjetaVehiculo({ v, estacion }: { v: Vehiculo; estacion?: string }) {
   const id = `veh-${v.id}`;
-  const baja = v.bateriaBaja && v.estado === "DISPONIBLE";
   return (
     <li className="tarjeta" aria-labelledby={id}>
       <span className={`icono icono-${v.tipo === "BICI" ? "bici" : "patinete"}`}>
@@ -20,11 +20,11 @@ export function TarjetaVehiculo({ v, estacion }: { v: Vehiculo; estacion?: strin
         )}
         {v.reservable === false && <span className="etiqueta etiqueta-ambar">No reservable</span>}
       </div>
-      {baja ? (
-        <span className="pildora estado-bateria-baja">Batería baja</span>
-      ) : (
+      <div className="tarjeta-estado">
+        {v.bateriaBaja && <span className="pildora estado-bateria-baja">Batería baja</span>}
         <span className={`pildora estado-${v.estado.toLowerCase()}`}>{ESTADO[v.estado]}</span>
-      )}
+      </div>
+      <Enlace a={`/vehiculos/${v.id}`} className="enlace">{`Ver ficha de ${v.id}`}</Enlace>
     </li>
   );
 }

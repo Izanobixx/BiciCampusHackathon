@@ -43,10 +43,10 @@ const AVISOS: Record<string, string> = {
   PARAMETRO_INVALIDO: "Algún filtro no es válido. La batería va de 0 a 100.",
 };
 
-export function Aviso({ code, children }: { code: string; children?: ReactNode }) {
+export function Aviso({ code, mensaje, children }: { code: string; mensaje?: string; children?: ReactNode }) {
   return (
     <div className="aviso vidrio">
-      <p role="status">{AVISOS[code] ?? "No hemos podido cargar los datos. Inténtalo de nuevo."}</p>
+      <p role="status">{mensaje ?? AVISOS[code] ?? "No hemos podido cargar los datos. Inténtalo de nuevo."}</p>
       {children}
     </div>
   );
