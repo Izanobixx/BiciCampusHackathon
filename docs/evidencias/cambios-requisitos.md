@@ -192,3 +192,22 @@ primero fue el formato real de CR1 (commit 53db151, PR 8, día 2 a las 18:35).
 - Agentes o skills modificados: ninguno
 - Coste: 4.21 $
 
+## CR1-RECARGO-LIBRE
+
+- Llegada: 2026-12-03 15:44 (Europe/Madrid)
+- Cierre: 2026-12-03 16:04 (Europe/Madrid)
+- Minutos: 19.8
+- Modo: SIN DATO
+- Reglas tocadas: ninguno
+- Changes pausados: ninguno
+- Changes creados: ninguno
+- Tests modificados: 
+```
+apps/api/test/aceptacion/cr1-recargo-libre.test.ts | 317 +++++++++++++++++++++
+ apps/api/test/aceptacion/e3-tarifas.test.ts        | 143 ----------
+ apps/api/test/unit/recargo-libre.test.ts           |  25 ++
+ 3 files changed, 342 insertions(+), 143 deletions(-)
+```
+- Agentes o skills modificados: ninguno
+- Coste: 1.77 $
+
