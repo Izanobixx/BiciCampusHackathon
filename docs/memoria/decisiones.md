@@ -56,6 +56,7 @@ Este documento lo leen todos los agentes. Solo lo escribe el orquestador, despu�
 - D-065 (tope diario en viajes libres, E3-R3): el tope de 6,00 € se aplica al importe igual que en estación; el recargo queda fuera (CR1-C5). Decide: Izan, 2026-12-02.
 - D-066 (cambio de estado de una incidencia, CR1-C4): la ruta y el status del cambio de estado de una incidencia los fija el arquitecto en la spec; el CR no los fija. Decide: Izan, 2026-12-02.
 - D-067 (catálogo y AVERIADO sin estación, CR1-C8): un AVERIADO sin estación (`estacionId` null, con `zonaId`) solo aparece en el catálogo con `estado=AVERIADO` explícito, no sin filtro. Decide: Izan, 2026-12-02.
+- D-068 (POST /mantenimiento/ejecutar, E2-R6 y E2-R12): lo puede llamar cualquier usuario autenticado, sin restricción por rol (coherente con D-071; no se usa ROL_NO_AUTORIZADO). La petición no lleva cuerpo y el reloj sale de X-Reloj (D-016). Responde 200 con { reservasCaducadas, prestamosExcedidos }, que cuentan solo lo que esa ejecución cambia: una segunda ejecución seguida devuelve 0 en ambos (idempotente, D-077). El endpoint no tiene errores propios ni codes nuevos. Decide: Izan, 2026-12-03.
 
 ## Pendientes
 
