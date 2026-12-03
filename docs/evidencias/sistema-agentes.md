@@ -28,8 +28,8 @@ dependencias, 0 tokens) y lo imponen hooks. Los agentes no se hablan: se pasan r
 | revisor | Jaume (P1) | sonnet, effort medium: revisión independiente de seguridad, contrato y alcance | Read, Grep, Glob, Bash, Write | diff, spec, tests, impl-change.md | qa-change.md | Debe ser independiente del programador; su Bash es solo de lectura y su informe queda sellado por la guardia |
 
 Las skills (formato-analisis, lente-funcional, lente-normativa, gherkin-bicicampus, spec-bicicampus, modo-cambio,
-contrato-bicicampus, tests-aceptacion, revision-seguridad y diseno-bicicampus) son conocimiento de fondo que los agentes
-precargan: formatos y técnicas, sin herramientas ni contexto propio.
+contrato-bicicampus, tests-aceptacion, revision-seguridad, diseno-bicicampus y lo-justo) son conocimiento de fondo que
+los agentes precargan: formatos y técnicas, sin herramientas ni contexto propio.
 
 Alcance mínimo en el código (programador y revisor): principio YAGNI; idea popularizada por ponytail (MIT); no
 instalamos el plugin.
@@ -57,10 +57,76 @@ instalamos el plugin.
 | Las issues solo se crean con historias selladas y con --publicar | publicar.mjs | flujo.test.mjs: "publicar: exige sello, ensaya por defecto y crea con --publicar" |
 | El plan avisa si no cabe en el presupuesto | plan.mjs | evidencias.test.mjs: "plan: suma el coste y, si no cabe, sugiere dejar fuera lo de las últimas olas" |
 
+## Modo ligero de requisitos
+
+Decisión: /requisitos ID --ligero lanza solo el analista-b, ejecuta comparar.mjs --ligero (que escribe embudo-ID.json) y
+no usa analista-a ni reconciliador. El modo completo (A y B en paralelo, comparar y reconciliador) queda para los CR y
+para lo que defina reglas nuevas.
+
+Por qué: el embudo del modo completo (docs/evidencias/embudo.csv, comparar.mjs) midió cuánto aportaba la segunda lectura.
+
+| épica | modo | reglas | exactas entre A y B | exactas % | al reconciliador | codes inventados |
+|---|---|---|---|---|---|---|
+| CR1 | completo | 17 | 15 | 88 % | 2 | 0 |
+| E2 | completo | 12 | 10 | 83 % | 1 | 0 |
+| CR2 | completo | 12 | 10 | 83 % | 2 | 0 |
+
+Con la primera pasada de cada épica: los dos analistas coincidían en el 83 % o el 88 % de las reglas, y en las pasadas
+completas no apareció ningún code de error inventado. Con ese dato se pasó a modo ligero en E1, E2, E3, E4 y E5, con 46
+reglas leídas solo por el analista-b (7, 12, 9, 12 y 6) y 0 codes inventados (columna codes_inventados de embudo.csv).
+La comparación de coste y tiempo entre los dos modos no se puede hacer con los datos del repo (medicion.csv no tiene
+una fila de requisitos en modo completo para ninguna épica): [PENDIENTE].
+
+Coste conocido del modo ligero: en E2, consolidar --ligero sobre una épica ya analizada en completo dejó fuera filas del
+análisis A y hubo que restaurarlas (commit 0d550f4; ver docs/evidencias/lecciones.md).
+
+## Skill lo-justo (P2)
+
+La escribió Sergasgr (P2), commit 053cdf8 ("skill lo-justo programador", día 2 a las 16:38), y el agente programador la
+precarga (`skills: [contrato-bicicampus, lo-justo]` en .claude/agents/programador.md). Es el principio YAGNI aplicado a
+BiciCampus: antes de escribir un fichero, función, componente o dependencia nuevos, el programador recorre una escalera
+cuyo primer escalón es "lo pide una task de tasks.md o un escenario de la spec; si no, no lo escribas". El revisor
+comprueba el alcance con el mismo criterio. La idea viene de ponytail (MIT) y no instalamos su plugin.
+
+Evidencia de que se aplica: scripts/lecciones.mjs registra 1 desviación de sobreconstrucción del programador (L-004,
+docs/trabajo/impl-e4-panel.md) y 4 hallazgos BAJA de sobreconstrucción del revisor (L-009: qa-e1-contrato.md,
+qa-e2-mantenimiento.md, qa-e4-cola.md y qa-e5-exportar-viajes.md). No hay cifra de código evitado por la skill:
+[PENDIENTE].
+
+## La caja negra del programador es una regla de palabra
+
+El programador no debe abrir los ficheros de tests de aceptación: trabaja desde la spec, design.md y la salida de vitest,
+y solo puede usar Grep sobre las líneas con SUPUESTO-ARNÉS (sección "Caja negra" de .claude/agents/programador.md).
+
+Es un límite conocido: esa regla está escrita en el prompt del agente y no la impone ninguna guardia. La guardia
+(.claude/guardias/guardia.mjs) vigila Write, Edit y Bash; no contiene ninguna regla sobre Read ni sobre Grep. Lo que sí impide la guardia al programador es
+escribir en tests y specs y terminar con los tests en rojo, así que puede leer un test pero no cambiarlo. Qué parte de
+la implementación nació de leer un test: [PENDIENTE], el repo no lo mide.
+
+## Quién ejecutó el sistema el día 3
+
+El reparto de docs/equipo.md prevé cinco personas, con sellos cruzados (quien lanza no sella). El día 3 (2026-12-03) lo
+ejecutaron dos: Izan Pinto Fortea y Sergasgr (Sergio).
+
+| dato | Izan Pinto Fortea | Sergasgr |
+|---|---|---|
+| Commits del 2026-12-03 (git log, autor) | 96 | 96 |
+| Sellos vigentes en docs/aprobaciones (campo "por") | 26 | 30 |
+
+Además, 15 commits del mismo día llevan el autor Sergio Graciá y son todos merges de PR; [PENDIENTE] confirmar que es la
+misma persona que Sergasgr. Enric tiene 1 commit, la aprobación de la PUERTA 1 de CR1 (ac43140, 03:58), y la parte de
+Mario, Enric y Jaume en las puertas la cubrieron esas dos personas. Consecuencias que se ven en el repo: decisiones de
+los bloques de otras personas escritas con la anotación "usado por ausencia de Enric", y el sello de Enric de
+requisitos-CR1.md que no coincidía con el fichero y se selló de nuevo (d2b9e91). Si la regla "sella alguien distinto de
+quien lanzó" se cumplió en cada puerta: [PENDIENTE] comprobación completa, solo se ha mirado en las cadenas de
+docs/evidencias/trazabilidad.md (en e1-estaciones, spec sellada por Izan y tests por Sergasgr; en e2-reservar, al revés).
+
 ## Límites conocidos
 
 - La guardia ve las herramientas Write, Edit y Bash, pero no ve lo que escribe un programa lanzado desde Bash: una
   escritura hecha con node -e o python -c no pasa por sus reglas de rutas.
+- La regla de caja negra del programador (no abrir los tests de aceptación) es de palabra: ninguna guardia vigila Read
+  ni Grep (ver la sección anterior).
 - La telemetría lee los transcripts de Claude Code a posteriori. Su formato cambia entre versiones; si no lo entiende,
   escribe SIN DATO y no bloquea nada.
 - El coste del panel es una estimación con tarifas orientativas; el dinero real es el de budget.js.
