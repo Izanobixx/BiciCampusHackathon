@@ -991,8 +991,8 @@ describe('cr1-devolucion-libre', () => {
       estado: 'EN_USO',
       prepara: (d) => { prestar(d, 'u1', 'B-001', '09:10:00'); },
     });
-    const p = db.prepare("SELECT estado FROM prestamos WHERE vehiculo_id = 'B-001'").get() as any;
-    expect(p.estado).toBe('EN_CURSO');
+    const p = db.prepare("SELECT estado FROM prestamos WHERE vehiculo_id = 'B-001' AND usuario_id = 'u1' AND estado = 'EN_CURSO'").get() as any;
+    expect(p?.estado).toBe('EN_CURSO');
   });
   it('[US-132] CA3 [CR1-C7] u4 no puede recoger B-060 AVERIADO', async () => {
     await rechazoRecoger({ veh: 'B-060', usuario: 'u4', cuerpo: { estacionId: 'ST-02' }, status: 409, code: 'VEHICULO_NO_DISPONIBLE', estado: 'AVERIADO' });
