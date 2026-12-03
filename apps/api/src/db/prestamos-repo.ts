@@ -1,0 +1,60 @@
+import type { Db } from "./conexion.js";
+
+export interface VehiculoFila {
+  id: string;
+  estado: string;
+  bateria: number | null;
+  estacion_id: string | null;
+}
+
+export function leerVehiculo(db: Db, id: string): VehiculoFila | undefined {
+  return db.prepare("SELECT id, estado, bateria, estacion_id FROM vehiculos WHERE id = ?").get(id) as
+    | VehiculoFila
+    | undefined;
+}
+
+export function reservasActivas(db: Db, usuarioId: string) {
+  const filas = db
+    .prepare("SELECT id, vehiculo_id, expira FROM reservas WHERE usuario_id = ? AND estado = 'ACTIVA'")
+    .all(usuarioId) as { id: number; vehiculo_id: string; expira: string }[];
+  return filas.map((f) => ({ id: f.id, vehiculoId: f.vehiculo_id, expira: new Date(f.expira) }));
+}
+
+export function tienePrestamoEnCurso(db: Db, usuarioId: string): boolean {
+  return !!db.prepare("SELECT 1 FROM prestamos WHERE usuario_id = ? AND estado = 'EN_CURSO'").get(usuarioId);
+}
+
+export function excesosDe(db: Db, usuarioId: string): Date[] {
+  const filas = db
+    .prepare("SELECT fin FROM prestamos WHERE usuario_id = ? AND estado = 'FINALIZADO' AND excedido = 1 AND fin IS NOT NULL")
+    .all(usuarioId) as { fin: string }[];
+  return filas.map((f) => new Date(f.fin));
+}
+
+export function crearReserva(db: Db, usuarioId: string, vehiculoId: string, creada: Date, expira: Date) {
+  const r = db
+    .prepare("INSERT INTO reservas (usuario_id, vehiculo_id, creada, expira, estado) VALUES (?, ?, ?, ?, 'ACTIVA')")
+    .run(usuarioId, vehiculoId, creada.toISOString(), expira.toISOString());
+  db.prepare("UPDATE vehiculos SET estado = 'RESERVADO' WHERE id = ?").run(vehiculoId);
+  return Number(r.lastInsertRowid);
+}
+
+export function crearPrestamo(
+  db: Db,
+  usuarioId: string,
+  vehiculoId: string,
+  origenId: string,
+  inicio: Date,
+  reservaId: number | undefined,
+) {
+  const { sig } = db.prepare("SELECT COALESCE(MAX(id), 0) + 1 AS sig FROM prestamos").get() as { sig: number };
+  const codigo = `BC-${String(sig).padStart(4, "0")}`;
+  const r = db
+    .prepare(
+      "INSERT INTO prestamos (codigo, usuario_id, vehiculo_id, origen_id, inicio, estado) VALUES (?, ?, ?, ?, ?, 'EN_CURSO')",
+    )
+    .run(codigo, usuarioId, vehiculoId, origenId, inicio.toISOString());
+  db.prepare("UPDATE vehiculos SET estado = 'EN_USO', estacion_id = NULL WHERE id = ?").run(vehiculoId);
+  if (reservaId !== undefined) db.prepare("UPDATE reservas SET estado = 'CONSUMIDA' WHERE id = ?").run(reservaId);
+  return { id: Number(r.lastInsertRowid), codigo };
+}
