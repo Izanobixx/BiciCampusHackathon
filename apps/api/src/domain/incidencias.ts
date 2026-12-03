@@ -116,3 +116,8 @@ export function anulaCobro(gravesTitular: readonly { creada: string }[], inicio:
 export function exigirOperario(rol: string | undefined): void {
   if (rol !== "OPERARIO") throw new ErrorNegocio("ROL_NO_AUTORIZADO", "Solo un operario puede gestionar la cola");
 }
+
+// [CR1-C5] D-061
+export function estadoAlDevolverLibre(gravesSinResolver: number): "FUERA_DE_ESTACION" | "AVERIADO" {
+  return gravesSinResolver > 0 ? "AVERIADO" : "FUERA_DE_ESTACION";
+}

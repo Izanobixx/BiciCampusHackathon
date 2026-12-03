@@ -4,11 +4,10 @@ import type { Db } from "../db/conexion.js";
 import { leerEstacion, leerZona, vehiculosPresentes } from "../db/consultas.js";
 import { gravesDeUsuarioSobre, gravesSinResolver } from "../db/incidencias-repo.js";
 import * as repo from "../db/prestamos-repo.js";
-import { anulaCobro, estadoAlDevolver } from "../domain/incidencias.js";
+import { anulaCobro, estadoAlDevolver, estadoAlDevolverLibre } from "../domain/incidencias.js";
 import { bateriaTrasViaje, excedidoTrasViaje, minutosViaje, puedeDevolverLibre, validarEstacionDestino } from "../domain/prestamos.js";
 import { politicaBloqueo } from "../domain/extensiones.js";
-import { bonoVigente, calcularCobro, diaLocalMadrid } from "../domain/tarifas.js";
-import { negocio } from "../domain/negocio.js";
+import { bonoVigente, calcularCobro, cobroLibre, diaLocalMadrid } from "../domain/tarifas.js";
 import { ErrorNegocio } from "../errors.js";
 
 const idSchema = z.string().regex(/^\d+$/);
@@ -63,7 +62,9 @@ export function prestamos(db: Db) {
       const minutos = minutosViaje(new Date(p.inicio), now);
       const bateria = bateriaTrasViaje(v?.bateria ?? null, minutos);
       const excedido = excedidoTrasViaje(minutos, p.excedido === 1);
-      const estadoVehiculo = zonaId !== null ? "FUERA_DE_ESTACION" : estadoAlDevolver(gravesSinResolver(db, p.vehiculo_id));
+      const estadoVehiculo = zonaId !== null
+        ? estadoAlDevolverLibre(gravesSinResolver(db, p.vehiculo_id))
+        : estadoAlDevolver(gravesSinResolver(db, p.vehiculo_id));
       const bono = bonoVigente(repo.bonosDe(db, usuarioId), diaLocalMadrid(new Date(p.inicio)));
       const cobroBase = calcularCobro({
         tipo: repo.tipoDeVehiculo(db, p.vehiculo_id),
@@ -74,12 +75,7 @@ export function prestamos(db: Db) {
       });
       const anulado = anulaCobro(gravesDeUsuarioSobre(db, usuarioId, p.vehiculo_id), new Date(p.inicio));
       const cobroSinLibre = anulado ? { importeCent: 0, recargoCent: 0, bonoAplicado: null, totalCent: 0 } : cobroBase;
-      const extraLibre = zonaId !== null ? negocio.recargoLibreCent : 0; // [CR1-C5]
-      const cobro = {
-        ...cobroSinLibre,
-        recargoCent: cobroSinLibre.recargoCent + extraLibre,
-        totalCent: cobroSinLibre.totalCent + extraLibre,
-      };
+      const cobro = zonaId !== null ? cobroLibre(cobroSinLibre, anulado) : cobroSinLibre;
       const excesos = repo.excesosDe(db, usuarioId);
       if (excedido) excesos.push(now);
       const { bloqueado, hasta } = politicaBloqueo(excesos, now);
