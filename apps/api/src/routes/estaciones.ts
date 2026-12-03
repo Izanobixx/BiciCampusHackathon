@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Db } from "../db/conexion.js";
 import { estacionActiva, estacionesActivas, vehiculosPresentes, type EstacionFila } from "../db/consultas.js";
 import { contarDisponibles, docksLibres, semaforo } from "../domain/estaciones.js";
+import { ordenarEstaciones, ordenarVehiculos } from "../domain/ordenacion.js";
 import { conMarcas } from "../domain/vehiculos.js";
 import { ErrorNegocio } from "../errors.js";
 
@@ -20,7 +21,7 @@ function resumen(db: Db, e: EstacionFila) {
     patinetesDisponibles,
     docksLibres: libres,
     semaforo: semaforo(libres, total),
-    vehiculos: vehiculos.map(conMarcas),
+    vehiculos: ordenarVehiculos(vehiculos).map(conMarcas),
   };
 }
 
@@ -28,7 +29,7 @@ export function estaciones(db: Db) {
   const r = Router();
 
   r.get("/estaciones", (_req, res) => {
-    const lista = estacionesActivas(db).map((e) => {
+    const lista = ordenarEstaciones(estacionesActivas(db)).map((e) => {
       const { vehiculos: _v, ...sin } = resumen(db, e);
       return sin;
     });
