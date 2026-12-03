@@ -26,3 +26,34 @@ export function crearIncidencia(
     .run(i.vehiculoId, i.usuarioId, i.tipo, i.gravedad, i.descripcion, i.creada.toISOString());
   return Number(r.lastInsertRowid);
 }
+
+export interface FilaIncidencia {
+  id: number;
+  vehiculoId: string;
+  usuarioId: string;
+  tipo: string;
+  gravedad: string;
+  descripcion: string;
+  estado: string;
+  creada: string;
+}
+
+const columnas =
+  "id, vehiculo_id AS vehiculoId, usuario_id AS usuarioId, tipo, gravedad, descripcion, estado, creada";
+
+export function rolDeUsuario(db: Db, id: string): string | undefined {
+  return (db.prepare("SELECT rol FROM usuarios WHERE id = ?").get(id) as { rol: string } | undefined)?.rol;
+}
+
+export function listarIncidencias(db: Db, estado?: string): FilaIncidencia[] {
+  const sql = `SELECT ${columnas} FROM incidencias` + (estado ? " WHERE estado = ?" : "");
+  return (estado ? db.prepare(sql).all(estado) : db.prepare(sql).all()) as FilaIncidencia[];
+}
+
+export function leerIncidencia(db: Db, n: number): FilaIncidencia | undefined {
+  return db.prepare(`SELECT ${columnas} FROM incidencias WHERE id = ?`).get(n) as FilaIncidencia | undefined;
+}
+
+export function cambiarEstado(db: Db, n: number, estado: string): void {
+  db.prepare("UPDATE incidencias SET estado = ? WHERE id = ?").run(estado, n);
+}
