@@ -4,6 +4,7 @@ import { ErrorNegocio } from "./errors.js";
 import { reloj, usuario } from "./middleware.js";
 import { politicaBloqueo as politicaPorDefecto } from "./domain/extensiones.js";
 import { estaciones } from "./routes/estaciones.js";
+import { incidencias } from "./routes/incidencias.js";
 import { mantenimiento } from "./routes/mantenimiento.js";
 import { prestamos } from "./routes/prestamos.js";
 import { salud } from "./routes/salud.js";
@@ -23,6 +24,7 @@ export function crearApp(db: Db, deps: { politicaBloqueo?: PoliticaBloqueo } = {
     estaciones(db),
     vehiculos(db, deps.politicaBloqueo ?? politicaPorDefecto),
     prestamos(db),
+    incidencias(db),
     usuarios(db),
     mantenimiento(db),
   );
