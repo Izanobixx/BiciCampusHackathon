@@ -1,4 +1,5 @@
 import { ErrorNegocio } from "../errors.js";
+import { docksLibres } from "./estaciones.js";
 import { negocio } from "./negocio.js";
 
 export type Accion = "reservar" | "desbloquear";
@@ -35,6 +36,38 @@ export function dentroDeHorario(now: Date): boolean {
 
 export function expiraEn(now: Date): Date {
   return new Date(now.getTime() + negocio.reservaMin * 60_000);
+}
+
+/** Minutos del viaje redondeados hacia arriba (0 si no hay segundos) [E2-R10]. */
+export function minutosViaje(inicio: Date, fin: Date): number {
+  return Math.max(0, Math.ceil((fin.getTime() - inicio.getTime()) / 60_000));
+}
+
+/** Batería tras el viaje; null en una bici [E2-R11]. */
+export function bateriaTrasViaje(bateria: number | null, minutos: number): number | null {
+  if (bateria === null) return null;
+  return Math.max(0, bateria - Math.floor(minutos / negocio.descargaMinPorPunto));
+}
+
+/** [E2-R12] */
+export function excedidoTrasViaje(minutos: number, yaExcedido: boolean): boolean {
+  return yaExcedido || minutos > negocio.excesoMin;
+}
+
+export interface ContextoDevolucion {
+  usuarioId: string;
+  prestamo: { usuarioId: string; estado: string } | undefined;
+  estacion: { activa: boolean; capacidad: number } | undefined;
+  presentes: number;
+}
+
+/** R7 a R9 en orden; lanza el primer fallo. */
+export function validarDevolucion(c: ContextoDevolucion): void {
+  if (!c.prestamo) throw new ErrorNegocio("NO_ENCONTRADO", "Préstamo no encontrado");
+  if (c.prestamo.usuarioId !== c.usuarioId) throw new ErrorNegocio("NO_ES_TITULAR", "El préstamo no es tuyo");
+  if (c.prestamo.estado === "FINALIZADO") throw new ErrorNegocio("NO_ENCONTRADO", "Préstamo no encontrado");
+  if (!c.estacion || !c.estacion.activa) throw new ErrorNegocio("ESTACION_NO_OPERATIVA", "Estación no operativa");
+  if (docksLibres(c.estacion.capacidad, c.presentes) === 0) throw new ErrorNegocio("ESTACION_LLENA", "Estación llena");
 }
 
 /** Aplica R1 a R5 en orden y lanza el primer fallo. */

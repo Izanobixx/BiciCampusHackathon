@@ -16,6 +16,14 @@ export function estacionActiva(db: Db, id: string): EstacionFila | undefined {
     | undefined;
 }
 
+/** Estación activa o no; undefined si no existe. */
+export function leerEstacion(db: Db, id: string): { capacidad: number; activa: boolean } | undefined {
+  const f = db.prepare("SELECT capacidad, activa FROM estaciones WHERE id = ?").get(id) as
+    | { capacidad: number; activa: number }
+    | undefined;
+  return f && { capacidad: f.capacidad, activa: f.activa === 1 };
+}
+
 export function vehiculosPresentes(db: Db, estacionId: string): VehiculoPresente[] {
   return db
     .prepare(`SELECT ${columnas} FROM vehiculos WHERE estacion_id = ? AND ${presentes} ORDER BY id`)
