@@ -79,6 +79,7 @@ export function vehiculos(db: Db, politicaBloqueo: PoliticaBloqueo) {
             usuarioId,
             estacionOrigenId: origenId,
             inicio: now.toISOString(),
+            importeCent: null,
           },
           vehiculo: { id: v.id, estado: "EN_USO" },
         };
