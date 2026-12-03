@@ -88,3 +88,9 @@ export function calcularCobro(e: EntradaCobro) {
   const recargoCent = e.excedido ? negocio.recargoCent : 0;
   return { importeCent, recargoCent, bonoAplicado: e.bono, totalCent: importeCent + recargoCent };
 }
+
+/** [CR1-C5]: recargo libre aparte; no se suma si E4-R7 anula el cobro. */
+export function cobroLibre<T extends { recargoCent: number; totalCent: number }>(cobro: T, anulado: boolean): T {
+  if (anulado) return cobro;
+  return { ...cobro, recargoCent: cobro.recargoCent + negocio.recargoLibreCent, totalCent: cobro.totalCent + negocio.recargoLibreCent };
+}
