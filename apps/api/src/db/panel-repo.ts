@@ -26,7 +26,7 @@ export function prestamosPanel(db: Db) {
 export function incidenciasAbiertas(db: Db) {
   return db
     .prepare(
-      "SELECT COUNT(*) AS total, COALESCE(SUM(gravedad = 'GRAVE'), 0) AS grave, COALESCE(SUM(gravedad = 'LEVE'), 0) AS leve FROM incidencias WHERE estado = 'ABIERTA'",
+      "SELECT COUNT(*) AS total, COALESCE(SUM(gravedad = 'GRAVE'), 0) AS grave, COALESCE(SUM(gravedad = 'LEVE'), 0) AS leve FROM incidencias WHERE estado IN ('ABIERTA','EN_REPARACION')",
     )
     .get() as { total: number; grave: number; leve: number };
 }
