@@ -60,3 +60,39 @@ const validadores: ((c: ContextoReporte, now: Date) => void)[] = [
 export function validarReporte(c: ContextoReporte, now: Date): void {
   for (const v of validadores) v(c, now);
 }
+
+export const ESTADOS_INCIDENCIA = ["ABIERTA", "EN_REPARACION", "RESUELTA"] as const;
+export type EstadoIncidencia = (typeof ESTADOS_INCIDENCIA)[number];
+
+// [E4-R9]
+export function idPublico(n: number): string {
+  return `INC-${String(n).padStart(3, "0")}`;
+}
+
+// [E4-R9]
+export function parsearId(texto: string): number | null {
+  const m = /^INC-(\d{3,})$/.exec(texto);
+  const n = m ? Number(m[1]) : 0;
+  return n > 0 ? n : null;
+}
+
+// [E4-R10]
+export function ordenarCola<T extends { gravedad: string; creada: string; id: number }>(lista: T[]): T[] {
+  return [...lista].sort(
+    (a, b) =>
+      Number(b.gravedad === "GRAVE") - Number(a.gravedad === "GRAVE") ||
+      new Date(a.creada).getTime() - new Date(b.creada).getTime() ||
+      a.id - b.id,
+  );
+}
+
+// [E4-R9]
+export function transicionValida(de: EstadoIncidencia, a: EstadoIncidencia): void {
+  const ok = (de === "ABIERTA" && a === "EN_REPARACION") || (de === "EN_REPARACION" && a === "RESUELTA");
+  if (!ok) throw new ErrorNegocio("TRANSICION_INVALIDA", `No se puede pasar de ${de} a ${a}`);
+}
+
+// [E4-R8]
+export function exigirOperario(rol: string | undefined): void {
+  if (rol !== "OPERARIO") throw new ErrorNegocio("ROL_NO_AUTORIZADO", "Solo un operario puede gestionar la cola");
+}
