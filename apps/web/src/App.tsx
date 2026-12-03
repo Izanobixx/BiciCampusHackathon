@@ -1,7 +1,64 @@
+import { useEffect, useState, type PointerEvent } from "react";
+import "./estilo/tokens.css";
+import "./estilo/global.css";
 import { PaginaEstilo } from "./estilo/PaginaEstilo";
+import { BuscadorVehiculos } from "./paginas/BuscadorVehiculos";
+import { Enlace } from "./paginas/comun";
+import { DetalleEstacion, ListadoEstaciones } from "./paginas/Estaciones";
+
+function Pantalla({ ruta }: { ruta: string }) {
+  const detalle = ruta.match(/^\/estaciones\/([^/]+)$/);
+  if (ruta === "/vehiculos") return <BuscadorVehiculos />;
+  if (detalle) return <DetalleEstacion id={decodeURIComponent(detalle[1])} />;
+  return <ListadoEstaciones />;
+}
+
+// Brillo que sigue al puntero dentro de cada panel de vidrio (§4).
+function brillo(e: PointerEvent<HTMLElement>) {
+  const panel = (e.target as HTMLElement).closest<HTMLElement>(".vidrio");
+  if (!panel) return;
+  const r = panel.getBoundingClientRect();
+  panel.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  panel.style.setProperty("--my", `${e.clientY - r.top}px`);
+}
 
 export function App() {
-  // Sin router: la muestra de estilo se ve solo en /estilo.
-  if (location.pathname === "/estilo") return <PaginaEstilo />;
-  return <h1>BiciCampus</h1>;
+  // Sin router: la ruta es location.pathname y se actualiza con popstate.
+  const [ruta, setRuta] = useState(location.pathname);
+  useEffect(() => {
+    const alCambiar = () => setRuta(location.pathname);
+    window.addEventListener("popstate", alCambiar);
+    return () => window.removeEventListener("popstate", alCambiar);
+  }, []);
+
+  if (ruta === "/estilo") return <PaginaEstilo />;
+  const enVehiculos = ruta === "/vehiculos";
+  return (
+    <div className="app" onPointerMove={brillo}>
+      <div className="fondo" aria-hidden="true">
+        <div className="manchas">
+          <div className="mancha mancha-cielo" />
+          <div className="mancha mancha-menta" />
+          <div className="mancha mancha-ambar" />
+          <div className="mancha mancha-lavanda" />
+        </div>
+        <svg className="grano">
+          <filter id="grano">
+            <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#grano)" />
+        </svg>
+      </div>
+      <header className="barra vidrio">
+        <h2 className="marca">BiciCampus</h2>
+        <nav aria-label="Principal">
+          <Enlace a="/estaciones" className="pestana" actual={!enVehiculos}>Estaciones</Enlace>
+          <Enlace a="/vehiculos" className="pestana" actual={enVehiculos}>Vehículos</Enlace>
+        </nav>
+      </header>
+      <main>
+        <Pantalla ruta={ruta} />
+      </main>
+    </div>
+  );
 }
