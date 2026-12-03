@@ -22,3 +22,5 @@ La ola 0 es el change nucleo
 | E2 wireframe, cuenta atrás de la reserva (D-078) | Necesita `expiraEn` de la reserva, que E2 devuelve al reservar; no hay requisito propio en E2 |
 | E2 wireframe, "Tu préstamo" en curso (D-078) | Necesita consultar el préstamo en curso del usuario: ningún endpoint de E2 lo cubre, queda trasladado a la épica que lo asuma |
 | Orden de construcción recomendado en E0 | E1, luego E2, luego E3, luego E4 (E5 es stretch) |
+| CR1-C4 (D-061): incidencia GRAVE sobre un FUERA_DE_ESTACION lo deja AVERIADO con `zonaId` y `estacionId` null; al resolverla (PATCH /api/incidencias/{id}, D-066) vuelve a FUERA_DE_ESTACION | Trasladado a E4 (D-014): casos B-99 y B-100 de requisitos-CR1 |
+| CR1-C4 (D-060): la devolución libre deja `zonaId` en el préstamo y `destino` del CSV lo muestra | Trasladado a E5 (D-014): caso B-105 de requisitos-CR1 (GET /api/usuarios/u1/viajes.csv, destino=Z-01) |
