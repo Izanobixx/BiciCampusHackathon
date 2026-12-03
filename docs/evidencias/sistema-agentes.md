@@ -121,6 +121,29 @@ requisitos-CR1.md que no coincidía con el fichero y se selló de nuevo (d2b9e91
 quien lanzó" se cumplió en cada puerta: [PENDIENTE] comprobación completa, solo se ha mirado en las cadenas de
 docs/evidencias/trazabilidad.md (en e1-estaciones, spec sellada por Izan y tests por Sergasgr; en e2-reservar, al revés).
 
+## Qué no automatizamos y por qué
+
+Solo una persona decide, y lo impone el sistema, no la costumbre.
+
+- Las puertas: PUERTA 1 (requisitos y decisiones), PUERTA 2 (historias y plan), PUERTA 3 (spec del change) y PUERTA 4 (QA
+  y merge), más la PUERTA VISUAL en los changes -web. Cada una termina en un sello.
+- Todos los sellos son humanos: el script de sellado (scripts/aprobar.mjs) se niega a ejecutarse dentro de Claude Code
+  (lib.test.mjs: "aprobar bloquea con CLAUDECODE y sella sin ella"). Los sellos de tipo `auto` de los tests no los pone el
+  agente: los pone el hook al-terminar.mjs cuando termina el autor-tests, y la guardia impide que nadie escriba en
+  docs/aprobaciones.
+- Los merges son humanos: la guardia prohíbe a todos los agentes, también al orquestador, el merge de PR y el push a main
+  ("Bash prohibido para todos" en guardias.test.mjs). Las PR las fusiona una persona.
+- La decisión sobre un CR es humana. /cambio calcula el impacto y pausa lo afectado, pero qué se construye y qué se deja
+  fuera lo decide una persona: el recorte de cr1-recargo-libre fue una decisión de las 14:00 del día 3 (ver
+  docs/evidencias/cambios-requisitos.md).
+- Las decisiones de negocio de decisiones.md se registran después de que responda una persona; las marcadas
+  (PROPUESTA) no están decididas.
+
+Por qué cada modelo (frontmatter de .claude/agents): 7 de los 8 agentes usan Sonnet por defecto, con effort según el
+riesgo. El reconciliador usa Haiku porque solo clasifica diferencias que comparar.mjs ya aisló y plantea preguntas
+cerradas; no decide. Ningún agente usa Opus: la política de presupuesto lo reserva a casos justificados y ninguno lo
+exigió. budget.js sí registró dos sesiones de Opus 5.5 el día 2 (1,35 $ y 0,90 $), fuera de los agentes.
+
 ## Límites conocidos
 
 - La guardia ve las herramientas Write, Edit y Bash, pero no ve lo que escribe un programa lanzado desde Bash: una

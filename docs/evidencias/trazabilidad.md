@@ -85,6 +85,24 @@ Esta cadena depende de E3: el cobro real (`importeCent` y `recargoCent`) lo calc
 comprobado de verdad al integrar ambos (d8e343f, que incluye el merge de e3-tarifas). Ver la lección correspondiente en
 docs/evidencias/lecciones.md.
 
+## Ejemplo: la spec se corrige antes que el código (e2-web)
+
+Cuando falta algo en la spec, el sistema para y una persona decide; el código no lo resuelve por su cuenta.
+
+1. El arquitecto de e2-web terminó con ESTADO: BLOQUEADO porque la API no tenía ninguna lectura del préstamo activo, que
+   las pantallas de reserva y préstamo necesitan (relato de la sesión; el parte no está guardado en el repo). El agente
+   tiene esa salida prevista en .claude/agents/arquitecto.md ("Termina con ESTADO: BLOQUEADO y la pregunta concreta").
+2. Una persona decidió D-079 (decide: Sergas, 2026-12-03): e2-web añade dos rutas de solo lectura,
+   `GET /api/prestamos/actual` y `GET /api/vehiculos/:id`, sin change nuevo; sustituye la parte de D-078 que dejaba fuera la
+   consulta del préstamo en curso. D-080 fijó los textos de los avisos.
+3. La spec se reescribió con esa API (design.md de e2-web: "API añadida (D-079), solo lectura") en el commit 6086b8c
+   "spec(e2-web) y decisiones D-079 y D-080" (13:25).
+4. La spec se selló: commit 2340c83 "docs(e2-web): spec sellada por Izan" (13:26; sello de 12:26:31 UTC en
+   docs/aprobaciones/openspec__changes__e2-web.json).
+5. Solo entonces el programador construyó: b418af0 "feat(web): US-137 rutas de lectura GET vehiculo y prestamos/actual
+   [E2-R2]" (13:31) y 0c33929 "feat(web): US-137 a US-142 ficha, paneles de reserva y préstamo y avisos" (13:35). Los dos
+   commits del código son posteriores al sello.
+
 ## Cifras de trazabilidad de todo el repo
 
 Fuente: docs/evidencias/panel.md, generado con node scripts/panel.mjs.
