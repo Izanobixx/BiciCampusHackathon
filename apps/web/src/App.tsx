@@ -4,6 +4,7 @@ import "./estilo/global.css";
 import { PaginaEstilo } from "./estilo/PaginaEstilo";
 import { BuscadorVehiculos } from "./paginas/BuscadorVehiculos";
 import { FichaVehiculo } from "./paginas/FichaVehiculo";
+import { PaginaPanel } from "./paginas/PaginaPanel";
 import { Paneles } from "./paginas/Paneles";
 import { ProveedorSesion } from "./Sesion";
 import { Enlace } from "./paginas/comun";
@@ -12,6 +13,7 @@ import { DetalleEstacion, ListadoEstaciones } from "./paginas/Estaciones";
 function Pantalla({ ruta }: { ruta: string }) {
   const detalle = ruta.match(/^\/estaciones\/([^/]+)$/);
   const ficha = ruta.match(/^\/vehiculos\/([^/]+)$/);
+  if (ruta === "/panel") return <PaginaPanel />;
   if (ruta === "/vehiculos") return <BuscadorVehiculos />;
   if (ficha) return <FichaVehiculo id={decodeURIComponent(ficha[1])} />;
   if (detalle) return <DetalleEstacion id={decodeURIComponent(detalle[1])} />;
@@ -37,7 +39,8 @@ export function App() {
   }, []);
 
   if (ruta === "/estilo") return <PaginaEstilo />;
-  const enVehiculos = ruta === "/vehiculos" || ruta.startsWith("/vehiculos/");
+  const enPanel = ruta === "/panel";
+  const enVehiculos =ruta === "/vehiculos" || ruta.startsWith("/vehiculos/");
   return (
     <ProveedorSesion ruta={ruta}>
     <div className="app" onPointerMove={brillo}>
@@ -58,8 +61,9 @@ export function App() {
       <header className="barra vidrio">
         <h2 className="marca">BiciCampus</h2>
         <nav aria-label="Principal">
-          <Enlace a="/estaciones" className="pestana" actual={!enVehiculos}>Estaciones</Enlace>
+          <Enlace a="/estaciones" className="pestana" actual={!enVehiculos && !enPanel}>Estaciones</Enlace>
           <Enlace a="/vehiculos" className="pestana" actual={enVehiculos}>Vehículos</Enlace>
+          <Enlace a="/panel" className="pestana" actual={enPanel}>Panel</Enlace>
         </nav>
       </header>
       <main>
