@@ -66,20 +66,50 @@ export function prestamosAExceder<T extends { inicio: Date; excedido: boolean }>
   return prestamos.filter((p) => !p.excedido && excedidoTrasViaje(minutosViaje(p.inicio, now), false));
 }
 
-export interface ContextoDevolucion {
-  usuarioId: string;
-  prestamo: { usuarioId: string; estado: string } | undefined;
+export interface ContextoDestino {
   estacion: { activa: boolean; capacidad: number } | undefined;
   presentes: number;
 }
 
-/** R7 a R9 en orden; lanza el primer fallo. */
-export function validarDevolucion(c: ContextoDevolucion): void {
-  if (!c.prestamo) throw new ErrorNegocio("NO_ENCONTRADO", "Préstamo no encontrado");
-  if (c.prestamo.usuarioId !== c.usuarioId) throw new ErrorNegocio("NO_ES_TITULAR", "El préstamo no es tuyo");
-  if (c.prestamo.estado === "FINALIZADO") throw new ErrorNegocio("NO_ENCONTRADO", "Préstamo no encontrado");
+/** Destino en estación [E2-R8] [E2-R9] [CR1-C7]: operativa y con docks libres. */
+export function validarEstacionDestino(c: ContextoDestino): void {
   if (!c.estacion || !c.estacion.activa) throw new ErrorNegocio("ESTACION_NO_OPERATIVA", "Estación no operativa");
   if (docksLibres(c.estacion.capacidad, c.presentes) === 0) throw new ErrorNegocio("ESTACION_LLENA", "Estación llena");
+}
+
+/** Devoluciones libres con fin posterior a now - ventana; el límite exacto no cuenta [CR1-C6]. */
+export function devolucionesLibresEnVentana(finales: readonly Date[], now: Date): number {
+  const desde = now.getTime() - negocio.ventanaDevolucionesLibresDias * 24 * 3_600_000;
+  return finales.filter((f) => f.getTime() > desde).length;
+}
+
+export function libreBloqueada(finales: readonly Date[], now: Date): boolean {
+  return devolucionesLibresEnVentana(finales, now) >= negocio.devolucionesLibresMax;
+}
+
+/** Orden [CR1-C2] [CR1-C3] [CR1-C6]: bici, zona inexistente, PROHIBIDA, BLOQUEADA. */
+export function puedeDevolverLibre(
+  vehiculo: { tipo: string },
+  zona: { tipo: string } | undefined,
+  finalesUsuario: readonly Date[],
+  now: Date,
+): void {
+  if (vehiculo.tipo !== "PATINETE") {
+    throw new ErrorNegocio("DEVOLUCION_LIBRE_NO_PERMITIDA", "Solo los patinetes se devuelven en zona libre");
+  }
+  if (!zona) throw new ErrorNegocio("NO_ENCONTRADO", "Zona no encontrada");
+  if (zona.tipo === "PROHIBIDA") throw new ErrorNegocio("ZONA_PROHIBIDA", "Zona prohibida");
+  if (libreBloqueada(finalesUsuario, now)) {
+    throw new ErrorNegocio("DEVOLUCION_LIBRE_BLOQUEADA", "Has alcanzado el máximo de devoluciones libres");
+  }
+}
+
+/** Orden [CR1-C7]: rol, estado, estación operativa, estación llena (rol y 404 los resuelve la ruta). */
+export function puedeRecoger(vehiculo: { estado: string }, c: ContextoDestino): void {
+  if (vehiculo.estado !== "FUERA_DE_ESTACION") {
+    throw new ErrorNegocio("VEHICULO_NO_DISPONIBLE", "El vehículo no está fuera de estación");
+  }
+  validarEstacionDestino(c);
 }
 
 /** Aplica R1 a R5 en orden y lanza el primer fallo. */

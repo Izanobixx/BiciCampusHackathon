@@ -164,3 +164,23 @@ primero fue el formato real de CR1 (commit 53db151, PR 8, día 2 a las 18:35).
   suma las sesiones de la máquina que ejecuta el comando, así que la cifra es de una sola máquina y cuenta todo lo que
   se hizo en ella mientras el CR estaba abierto. En CR1 (abierto unas 17 horas) no es el coste aislado del CR; en CR2
   (28,7 minutos) se parece más.
+
+## CR1-DEVOLUCION-LIBRE
+
+- Llegada: 2026-12-03 14:56 (Europe/Madrid)
+- Cierre: 2026-12-03 15:21 (Europe/Madrid)
+- Minutos: 25.4
+- Modo: SIN DATO
+- Reglas tocadas: ninguno
+- Changes pausados: ninguno
+- Changes creados: ninguno
+- Tests modificados: 
+```
+.../test/aceptacion/cr1-devolucion-libre.test.ts   | 1250 ++++++++++++++++++++
+ apps/api/test/unit/derivados.test.ts               |    1 +
+ apps/api/test/unit/vehiculos.test.ts               |    1 +
+ 3 files changed, 1252 insertions(+)
+```
+- Agentes o skills modificados: ninguno
+- Coste: 4.21 $
+
