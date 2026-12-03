@@ -24,7 +24,7 @@ export function TarjetaVehiculo({ v, estacion }: { v: Vehiculo; estacion?: strin
         {v.bateriaBaja && <span className="pildora estado-bateria-baja">Batería baja</span>}
         <span className={`pildora estado-${v.estado.toLowerCase()}`}>{ESTADO[v.estado]}</span>
       </div>
-      <Enlace a={`/vehiculos/${v.id}`} className="enlace">{`Ver ficha de ${v.id}`}</Enlace>
+      <Enlace a={`/vehiculos/${v.id}`} className="enlace" etiqueta={`Ver ficha de ${v.id}`}>Ver ficha</Enlace>
     </li>
   );
 }

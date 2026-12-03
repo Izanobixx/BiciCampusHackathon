@@ -1,6 +1,7 @@
 /* Andén isométrico (docs/diseno.md §7.3): CSS 3D, sin WebGL. */
 .escena {
   perspective: 1600px;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   place-items: center;
   min-height: 460px;

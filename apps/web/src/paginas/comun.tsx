@@ -8,13 +8,13 @@ export function navegar(ruta: string) {
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
-export function Enlace({ a, className, actual, children }: { a: string; className?: string; actual?: boolean; children: ReactNode }) {
+export function Enlace({ a, className, actual, etiqueta, children }: { a: string; className?: string; actual?: boolean; etiqueta?: string; children: ReactNode }) {
   const pulsar = (e: MouseEvent) => {
     e.preventDefault();
     navegar(a);
   };
   return (
-    <a href={a} className={className} aria-current={actual ? "page" : undefined} onClick={pulsar}>
+    <a href={a} className={className} aria-label={etiqueta} aria-current={actual ? "page" : undefined} onClick={pulsar}>
       {children}
     </a>
   );
