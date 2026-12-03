@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Db } from "../db/conexion.js";
 import { estacionActiva, estacionesActivas, vehiculosPresentes, type EstacionFila } from "../db/consultas.js";
 import { contarDisponibles, docksLibres, semaforo } from "../domain/estaciones.js";
+import { conMarcas } from "../domain/vehiculos.js";
 import { ErrorNegocio } from "../errors.js";
 
 const params = z.object({ id: z.string().min(1) });
@@ -19,7 +20,7 @@ function resumen(db: Db, e: EstacionFila) {
     patinetesDisponibles,
     docksLibres: libres,
     semaforo: semaforo(libres, total),
-    vehiculos,
+    vehiculos: vehiculos.map(conMarcas),
   };
 }
 
