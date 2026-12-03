@@ -5,6 +5,7 @@ const v = (id: string, tipo: string, bateria: number | null, estado = "DISPONIBL
   id,
   tipo,
   estacionId: "ST-01",
+  zonaId: null,
   estado,
   bateria,
 });
