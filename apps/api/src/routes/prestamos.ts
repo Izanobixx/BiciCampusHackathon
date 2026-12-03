@@ -2,10 +2,12 @@ import { Router } from "express";
 import { z } from "zod";
 import type { Db } from "../db/conexion.js";
 import { leerEstacion, vehiculosPresentes } from "../db/consultas.js";
-import { gravesSinResolver } from "../db/incidencias-repo.js";
+import { gravesDeUsuarioSobre, gravesSinResolver } from "../db/incidencias-repo.js";
 import * as repo from "../db/prestamos-repo.js";
-import { estadoAlDevolver } from "../domain/incidencias.js";
+import { anulaCobro, estadoAlDevolver } from "../domain/incidencias.js";
 import { bateriaTrasViaje, excedidoTrasViaje, minutosViaje, validarDevolucion } from "../domain/prestamos.js";
+import { politicaBloqueo } from "../domain/extensiones.js";
+import { bonoVigente, calcularCobro, diaLocalMadrid } from "../domain/tarifas.js";
 import { ErrorNegocio } from "../errors.js";
 
 const idSchema = z.string().regex(/^\d+$/);
@@ -48,6 +50,19 @@ export function prestamos(db: Db) {
       const bateria = bateriaTrasViaje(v?.bateria ?? null, minutos);
       const excedido = excedidoTrasViaje(minutos, p.excedido === 1);
       const estadoVehiculo = estadoAlDevolver(gravesSinResolver(db, p.vehiculo_id));
+      const bono = bonoVigente(repo.bonosDe(db, usuarioId), diaLocalMadrid(new Date(p.inicio)));
+      const cobroBase = calcularCobro({
+        tipo: repo.tipoDeVehiculo(db, p.vehiculo_id),
+        minutos,
+        bono: bono?.tipo ?? null,
+        yaPagadoHoy: repo.importePagadoEnDia(db, usuarioId, diaLocalMadrid(now)),
+        excedido,
+      });
+      const anulado = anulaCobro(gravesDeUsuarioSobre(db, usuarioId, p.vehiculo_id), new Date(p.inicio));
+      const cobro = anulado ? { importeCent: 0, recargoCent: 0, bonoAplicado: null, totalCent: 0 } : cobroBase;
+      const excesos = repo.excesosDe(db, usuarioId);
+      if (excedido) excesos.push(now);
+      const { bloqueado, hasta } = politicaBloqueo(excesos, now);
       repo.finalizarPrestamo(db, {
         id: p.id,
         vehiculoId: p.vehiculo_id,
@@ -56,8 +71,11 @@ export function prestamos(db: Db) {
         excedido,
         bateria,
         estadoVehiculo,
+        importeCent: cobro.importeCent,
+        recargoCent: cobro.recargoCent,
       });
       return {
+        bloqueo: bloqueado && hasta ? { hasta: hasta.toISOString() } : null,
         prestamo: {
           id: p.id,
           codigo: p.codigo,
@@ -70,6 +88,7 @@ export function prestamos(db: Db) {
           fin: now.toISOString(),
           minutos,
           excedido,
+          ...cobro,
         },
         vehiculo: { id: p.vehiculo_id, estado: estadoVehiculo, estacionId, bateria },
       };

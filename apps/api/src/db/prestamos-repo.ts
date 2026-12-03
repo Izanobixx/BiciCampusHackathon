@@ -1,3 +1,4 @@
+import { diaLocalMadrid } from "../domain/tarifas.js";
 import type { Db } from "./conexion.js";
 
 export interface VehiculoFila {
@@ -30,6 +31,27 @@ export function leerPrestamo(db: Db, id: number): PrestamoFila | undefined {
     .get(id) as PrestamoFila | undefined;
 }
 
+export function bonosDe(db: Db, usuarioId: string) {
+  return db.prepare("SELECT tipo, inicio, fin FROM bonos WHERE usuario_id = ?").all(usuarioId) as {
+    tipo: "BASICO" | "PLUS";
+    inicio: string;
+    fin: string;
+  }[];
+}
+
+export function tipoDeVehiculo(db: Db, id: string): "BICI" | "PATINETE" {
+  const f = db.prepare("SELECT tipo FROM vehiculos WHERE id = ?").get(id) as { tipo: "BICI" | "PATINETE" };
+  return f.tipo;
+}
+
+/** Suma de importe_cent de los FINALIZADO con fin en ese día local de Madrid [E3-R3]. */
+export function importePagadoEnDia(db: Db, usuarioId: string, dia: string): number {
+  const filas = db
+    .prepare("SELECT fin, importe_cent FROM prestamos WHERE usuario_id = ? AND estado = 'FINALIZADO' AND fin IS NOT NULL")
+    .all(usuarioId) as { fin: string; importe_cent: number }[];
+  return filas.filter((f) => diaLocalMadrid(new Date(f.fin)) === dia).reduce((s, f) => s + f.importe_cent, 0);
+}
+
 export function finalizarPrestamo(
   db: Db,
   p: {
@@ -40,14 +62,13 @@ export function finalizarPrestamo(
     excedido: boolean;
     bateria: number | null;
     estadoVehiculo: "DISPONIBLE" | "AVERIADO";
+    importeCent: number;
+    recargoCent: number;
   },
 ) {
-  db.prepare("UPDATE prestamos SET estado = 'FINALIZADO', fin = ?, destino_id = ?, excedido = ? WHERE id = ?").run(
-    p.fin.toISOString(),
-    p.destinoId,
-    p.excedido ? 1 : 0,
-    p.id,
-  );
+  db.prepare(
+    "UPDATE prestamos SET estado = 'FINALIZADO', fin = ?, destino_id = ?, excedido = ?, importe_cent = ?, recargo_cent = ? WHERE id = ?",
+  ).run(p.fin.toISOString(), p.destinoId, p.excedido ? 1 : 0, p.importeCent, p.recargoCent, p.id);
   db.prepare("UPDATE vehiculos SET estado = ?, estacion_id = ?, bateria = ? WHERE id = ?").run(
     p.estadoVehiculo,
     p.destinoId,
