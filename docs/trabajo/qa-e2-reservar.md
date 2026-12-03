@@ -1,53 +1,49 @@
 VEREDICTO: APROBADO
 
-# QA e2-reservar
+Revisión repetida tras los merges de origin/main (E1 estaciones y búsqueda) en e2-reservar. Se comprobó la integración en apps/api/src/app.ts y apps/api/src/routes/vehiculos.ts.
 
-Segunda revisión independiente. El informe anterior rechazaba por `npm run build` en rojo (falta de `@fontsource` en el entorno). En esta ejecución el build sale en verde, y el resto de comprobaciones se han rehecho.
+CRITERIOS
+- Los 67 escenarios de openspec/changes/e2-reservar/specs/prestamos/spec.md tienen un it con el título idéntico en apps/api/test/aceptacion/e2-reservar.test.ts: ok (67 escenarios, 67 it, el test de sistema "cada Scenario ... tiene un it()" pasa).
+- No queda ningún PENDIENTE, it.skip, it.only ni toBeTruthy en apps/api/test: ok.
+- Los 67 tests de e2-reservar pasan. Los helpers rechazo, okReserva, okDesbloqueo, fuera, dentro y bateria comprueban status, code, estado de la respuesta, estado del vehículo en la base y expiraEn: ok.
+- Funcionalidad de E1 conservada: e1-estaciones 19 de 19 y e1-busqueda 23 de 23 pasan con GET /estaciones, GET /estaciones/:id y GET /vehiculos registrados junto a los POST de E2: ok.
+- nucleo.test.ts 5 de 5 y unit 10 de 10: ok.
 
-## CRITERIOS
-Spec: 67 Scenario (grep -c). Tests: 67 it de nivel superior en apps/api/test/aceptacion/e2-reservar.test.ts, 67 passed, sin PENDIENTE (test de sistema "no queda ningún PENDIENTE" y "cada Scenario ... tiene un it()" en verde). Leído cada test: todos comprueban status, body.code y el estado del vehículo en base (helpers rechazo, okReserva, okDesbloqueo, fuera, dentro, bateria), y en los casos con instante exacto comprueban expiraEn o expira. Ninguno sin expect.
-- US-20 CA1..CA7 [E2-R1]: test homónimo, ok.
-- US-21 CA1..CA7 [E2-R1]: ok (bordes 07:00:00, 06:59:59, 22:00:00, 22:00:01; CA5 comprueba expiraEn 22:10).
-- US-22 CA1..CA5 [E2-R1]: ok (R1 antes que batería, reserva propia, avería y bloqueo).
-- US-23 CA1..CA8 [E2-R2]: ok.
-- US-24 CA1..CA6 [E2-R2]: ok (CA2 comprueba reserva CONSUMIDA en base).
-- US-25 CA1..CA4 [E2-R2]: ok.
-- US-26 CA1..CA5 [E2-R5]: ok.
-- US-27 CA1..CA5 [E2-R5]: ok (CA2 expiraEn 09:20).
-- US-28 CA1..CA8 [E2-R3]: ok (bordes 11:59, 11:59:59, 12:00:00).
-- US-29 CA1..CA6 [E2-R4]: ok.
-- US-30 CA1..CA6 [E2-R4 y E2-R3]: ok.
-Contrato: codes literales del catálogo (FUERA_DE_SERVICIO, VEHICULO_NO_DISPONIBLE, USUARIO_BLOQUEADO, PRESTAMO_ACTIVO, BATERIA_INSUFICIENTE, PARAMETRO_INVALIDO, NO_ENCONTRADO), 409 en reglas y 201 en éxito. Orden en validarAcceso (prestamos.ts:41-61): R1, R2, R3, R4, R5, y 422 antes que 404 (vehiculos.ts:17 y 25), conforme a design.md y D-013. Reserva vigente `now < expira` (D-073). Parámetros de negocio.ts usados desde `negocio` (horaApertura, horaCierre, reservaMin, bateriaMinimaPct); el grep de literales de negocio en dominio, ruta y repo solo halla opciones de Intl.
+SEGURIDAD
+1. zod en cada endpoint: `grep -rnE 'safeParse|\.parse\(' apps/api/src/routes` muestra estaciones.ts:38 (safeParse), vehiculos.ts:18 (filtrosVehiculos.parse) y vehiculos.ts:28 (idSchema.safeParse). GET /estaciones no tiene parámetros. Ok.
+2. SQL parametrizado: la búsqueda `prepare(`[^`]*${` solo encuentra consultas.ts:21, 31 y 32. Interpolan constantes internas (`columnas`, `presentes` y un fragmento `sql` fijo), nunca entrada del usuario. Los valores van con `?`. Ok.
+3. Titular y rol: E2-R1 a R5 no exigen NO_ES_TITULAR ni ROL_NO_AUTORIZADO. Se exige `req.usuario` (422 si falta) y la reserva propia para desbloquear un vehículo RESERVADO. Ok.
+4. eval, new Function y child_process: vacío. Ok.
+5. IA en el producto: vacío. Ok.
+6. Secretos: git status limpio al empezar, sin .env. El grep de `api_key|secret|password` solo da coincidencias en apps/web/dist, que es un bundle generado por `npm run build` y no código fuente. En apps/api/src no hay coincidencias. Ok.
+7. Errores 500: app.ts:36 devuelve `{code:"ERROR_INTERNO", message:"Error interno"}` sin stack ni message interno (D-006). Ok.
+8. X-Reloj: middleware.ts:20 usa `new Date()` si `NODE_ENV === "production"`. Ok.
+9. Dependencias: `npm audit --omit=dev` devuelve 0 vulnerabilidades. El diff no añade dependencias. Ok.
+10. Límites de entrada: express.json() usa el límite por defecto de 100 kb. Los endpoints de E2 no tienen cuerpo. Ok.
 
-## SEGURIDAD
-1. zod: `grep -rnE 'safeParse|\.parse\(' apps/api/src/routes` -> `vehiculos.ts:16: idSchema.safeParse(req.params.id)`; usuario y reloj se validan en middleware.ts (zod). Los endpoints no tienen cuerpo. ok.
-2. SQL parametrizado: `grep -rnE 'prepare\(`[^`]*\$\{' apps/api/src` -> vacío. Todas las sentencias de prestamos-repo.ts usan `?`. ok.
-3. Titular y rol: la épica no pide NO_ES_TITULAR ni ROL_NO_AUTORIZADO en este change; u4 (OPERARIO) y u5 (GESTOR) pueden reservar y desbloquear (US-24 CA3..CA6 en verde). reservasActivas filtra por usuario_id, así que solo se considera la reserva propia. ok.
-4. eval/Function/child_process: grep vacío. ok.
-5. IA en el producto: grep vacío. ok.
-6. Secretos: git status --short sin ningún .env; `grep -rniE 'api[_-]?key|secret|password' apps --exclude-dir=node_modules --exclude-dir=dist` -> vacío. ok.
-7. Errores 500 (D-006): app.ts:28 devuelve `{code:"ERROR_INTERNO", message:"Error interno"}`, sin stack ni message interno. ok.
-8. X-Reloj: middleware.ts:20 lo ignora si `process.env.NODE_ENV === "production"`. ok.
-9. Dependencias: `npm audit --omit=dev` -> found 0 vulnerabilities. El diff no añade dependencias. ok.
-10. Límites de entrada: app.ts:13 `express.json()` sin límite explícito (hallazgo 1, BAJA).
-Sistema de agentes: `git diff main...HEAD --stat` no toca .claude/, scripts/ ni test/sistema/.
+HALLAZGOS
+1. .claude/commands/construir.md, scripts/analisis.mjs, scripts/esqueletos.mjs, scripts/impacto-cr.mjs, scripts/lib.mjs y test/sistema/lib.test.mjs [BAJA]: el diff mezcla cambios del sistema de agentes con el change de producto. Vienen de los merges.
+2. apps/api/src/routes/vehiculos.ts:18 [BAJA]: filtrosVehiculos.parse lanza ZodError. El manejador de app.ts no lo trata y devuelve 500 ERROR_INTERNO en lugar de 422 PARAMETRO_INVALIDO. El propio comentario de vehiculos.ts:11 dice que lo resuelve e1-contrato. Es de E1 y está fuera de E2.
+3. docs/trabajo/impl-e2-reservar.md [BAJA]: no cita los ficheros de E1 integrados (consultas.ts, estaciones.ts, domain/vehiculos.ts, routes/estaciones.ts) y lista vitest 72 y npm test 177. Hoy son 124 y 180. El informe está desfasado respecto al código tras el merge.
+4. apps/api/src/routes/vehiculos.ts:61 [BAJA]: `v.estacion_id ?? ""` como respaldo para estacionOrigenId. Es inalcanzable con vehículos DISPONIBLE o RESERVADO, que siempre tienen estación. Es defensivo y no lo pide ninguna task.
+5. apps/api/src/domain/prestamos.ts [BAJA, informativo]: los números de negocio vienen de negocio.ts. La búsqueda de literales no encuentra ningún valor de negocio escrito en la lógica. Sin incumplimiento.
 
-## HALLAZGOS
-1. [BAJA] apps/api/src/app.ts:13: express.json() sin límite de tamaño explícito; aplica el predeterminado de 100 kb y los endpoints no leen cuerpo.
-2. [BAJA] apps/api/src/db/prestamos-repo.ts:50: el codigo del préstamo se calcula con MAX(id)+1 y no con el id devuelto por el INSERT; coincide dentro de la transacción síncrona de SQLite, pero ningún test lo comprueba con huecos en los ids.
-3. [BAJA] apps/api/src/routes/vehiculos.ts:55: `origenId = v.estacion_id ?? ""`; un vehículo DISPONIBLE sin estación daría estacionOrigenId vacío en lugar de error. Ningún escenario lo cubre.
-4. [BAJA] apps/api/test/aceptacion/e2-reservar.test.ts: US-26 CA1/CA3 y CA2/CA4, y US-27 CA1/CA3 y CA2/CA4 ejercitan el mismo caso (duplicación de la spec, no un fallo).
-5. [BAJA] El fichero de tests y su aprobación están sin commitear (git status), por lo que `git diff main...HEAD` no los incluye. Informativo para el sello.
+Contrato y orden: los codes son los del catálogo. Se aplica 422 y luego 404, y después R1 horario, R2 disponibilidad, R3 bloqueo, R4 préstamo o reserva activos y R5 batería, como pide design.md. Todo va en una transacción. Las fechas se guardan en ISO UTC. Las decisiones D-001, D-013 y D-073 se respetan.
 
-## EVIDENCIA
-- `npx vitest run apps/api/test/aceptacion/e2-reservar.test.ts` -> Tests  67 passed (67)
-- `npm run build` -> built in 2.85s (tsc de api y web en verde; vite build de web correcto)
-- `npm test` -> api: Tests  77 passed (77); web: Tests  3 passed (3); test:sistema: ℹ pass 177, ℹ fail 0
-- `npm audit --omit=dev` -> found 0 vulnerabilities
-- `node scripts/estado.mjs e2-reservar` -> change e2-reservar: spec INTACTO, tests INTACTO, QA RECHAZADO (diff vigente), intentos en rojo 0/3 (el QA RECHAZADO es el informe anterior, que este sustituye)
-- greps de seguridad: SQL con interpolación vacío; eval/Function/child_process vacío; IA vacío; secretos vacío; X-Reloj condicionado a NODE_ENV en middleware.ts:20.
+EVIDENCIA
+- node scripts/estado.mjs e2-reservar -> change e2-reservar: spec INTACTO, tests INTACTO, QA APROBADO (DIFF CAMBIADO: revisar otra vez), intentos en rojo 0/3
+- npx vitest run apps/api/test -> Test Files  8 passed (8); Tests  124 passed (124)
+- npm run build -> (api y web) ✓ built in 2.78s, sin errores de tsc
+- npm test -> ℹ tests 180; ℹ pass 180; ℹ fail 0 (api 124, web 3)
+- npm audit --omit=dev -> found 0 vulnerabilities
+- grep de eval, new Function y child_process: vacío
+- grep de anthropic, openai y @ai-sdk: vacío
+- grep de prepare con interpolación: solo consultas.ts:21, 31 y 32 (constantes internas)
+- grep -c '#### Scenario' spec.md -> 67; grep -cE '^\s*it\(' e2-reservar.test.ts -> 67
 
-## SIN VERIFICAR
-- docs/trabajo/requisitos-CR1.md sale ROTO en estado.mjs; es ajeno a este change y no lo he investigado.
-- Capturas y diseño: no aplican (change de API).
-- El comando `git -C` fue bloqueado por la guardia; se usaron comandos sin -C desde el directorio del proyecto.
+SIN VERIFICAR
+- El efecto real de NODE_ENV=production sobre X-Reloj: solo se leyó el código del middleware. Ningún test lo ejercita.
+- Titular y rol (NO_ES_TITULAR, ROL_NO_AUTORIZADO): no aplican a este change, así que no hay tests que correr.
+- Comparación con el catálogo de contrato.json: los codes se revisaron contra el diseño y el catálogo de errors.ts, no con una herramienta.
+- `git -C` está bloqueado por la guardia, así que se usó git diff sin -C.
+- Los tests unitarios de E1 (estaciones.test.ts, vehiculos.test.ts) se revisaron solo por su resultado en verde, no línea a línea.
