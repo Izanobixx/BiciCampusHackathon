@@ -65,6 +65,13 @@ Este documento lo leen todos los agentes. Solo lo escribe el orquestador, despu�
 - D-095 (CR2-W9, cantidad con menos vehículos): con cantidad 4 y 1 vehículo la tarea se completa (200, pasa a HECHA); no se exige la cantidad completa, solo al menos 1 vehículo. `VEHICULOS_INSUFICIENTES` queda para 0 vehículos. Decide: Izan, 2026-12-03 (bloque de Enric, usado por ausencia de Enric).
 - D-096 (CR2-W10 y W11, cancelación y panel): una tarea RECOGER o RECARGAR PENDIENTE pasa a CANCELADA cuando su condición ya no se cumple. Los KPI miden de `creadaEn` a `hechaEn`, en minutos redondeados hacia arriba (D-075); sin tareas HECHA el tiempo medio es 0. La ventana de 7 días es móvil, de 168 h (D-054). Los nombres de los campos los fija el arquitecto. W11 marca como MODIFICADA la historia del panel de E4. Decide: Izan, 2026-12-03 (bloque de Enric, usado por ausencia de Enric).
 
+- D-030 (E1-R4, semáforo): el campo de la respuesta se llama `semaforo`, sin tilde, con valores `VACIA`, `NORMAL` y `LLENA`. Decide: Sergio, 2026-12-03.
+- D-031 (E1-R5, parámetros inválidos): `tipo=bici` en minúsculas da 422 `PARAMETRO_INVALIDO`, igual que un tipo desconocido (D-009) y que `estado` en minúsculas (D-059). Un parámetro presente pero vacío (`bateriaMin=` o `estacionId=`) da 422 `PARAMETRO_INVALIDO`. Decide: Sergio, 2026-12-03.
+- D-032 (E1-R2, sobrecapacidad): más vehículos que capacidad no es un estado válido. El `max(0, ...)` de D-007 es solo defensivo y no lleva escenario. Las estaciones llenas se preparan dentro del test con la db del arnés. Decide: Sergio, 2026-12-03.
+- D-033 (E1-R1, estación inactiva): una estación inactiva no se lista, sus vehículos no aparecen en la búsqueda y `GET /estaciones/ST-09` da 404 `NO_ENCONTRADO` (D-003). Decide: Sergio, 2026-12-03.
+- D-034 (E1 frente a CR1): E1 se construye como base, con D-007 y D-009 tal como están. D-051, D-059 y D-067 entran después como delta de CR1 (MODIFIED en el change cr1), no en E1. Decide: Sergio, 2026-12-03.
+- D-035 (forma de las listas, E1): GET /api/estaciones devuelve { total, estaciones: [...] } y GET /api/vehiculos devuelve { total, vehiculos: [...] }. e1-estaciones crea la consulta base de vehículos y e1-busqueda la amplía con los filtros. Decide: Sergas, 2026-12-03.
+
 ## Pendientes
 
 - D-002 (tipo de bono en E3): el tipo de bono se llama `BASICO` o `BONO_BASICO` (PROPUESTA). Decide: pendiente.
