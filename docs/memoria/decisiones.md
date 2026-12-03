@@ -57,6 +57,12 @@ Este documento lo leen todos los agentes. Solo lo escribe el orquestador, despu�
 - D-066 (cambio de estado de una incidencia, CR1-C4): la ruta y el status del cambio de estado de una incidencia los fija el arquitecto en la spec; el CR no los fija. Decide: Izan, 2026-12-02.
 - D-067 (catálogo y AVERIADO sin estación, CR1-C8): un AVERIADO sin estación (`estacionId` null, con `zonaId`) solo aparece en el catálogo con `estado=AVERIADO` explícito, no sin filtro. Decide: Izan, 2026-12-02.
 
+- D-030 (E1-R4, semáforo): el campo de la respuesta se llama `semaforo`, sin tilde, con valores `VACIA`, `NORMAL` y `LLENA`. Decide: Sergio, 2026-12-03.
+- D-031 (E1-R5, parámetros inválidos): `tipo=bici` en minúsculas da 422 `PARAMETRO_INVALIDO`, igual que un tipo desconocido (D-009) y que `estado` en minúsculas (D-059). Un parámetro presente pero vacío (`bateriaMin=` o `estacionId=`) da 422 `PARAMETRO_INVALIDO`. Decide: Sergio, 2026-12-03.
+- D-032 (E1-R2, sobrecapacidad): más vehículos que capacidad no es un estado válido. El `max(0, ...)` de D-007 es solo defensivo y no lleva escenario. Las estaciones llenas se preparan dentro del test con la db del arnés. Decide: Sergio, 2026-12-03.
+- D-033 (E1-R1, estación inactiva): una estación inactiva no se lista, sus vehículos no aparecen en la búsqueda y `GET /estaciones/ST-09` da 404 `NO_ENCONTRADO` (D-003). Decide: Sergio, 2026-12-03.
+- D-034 (E1 frente a CR1): E1 se construye como base, con D-007 y D-009 tal como están. D-051, D-059 y D-067 entran después como delta de CR1 (MODIFIED en el change cr1), no en E1. Decide: Sergio, 2026-12-03.
+
 ## Pendientes
 
 - D-002 (tipo de bono en E3): el tipo de bono se llama `BASICO` o `BONO_BASICO` (PROPUESTA). Decide: pendiente.
