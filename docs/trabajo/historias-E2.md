@@ -856,8 +856,257 @@ Escenario: [US-39] CA5 [E2-R12] el mantenimiento a las 13:10:00 no marca excedid
   Entonces responde 200, prestamo.excedido=false y el préstamo sigue EN_CURSO
   Origen: B-125
 
+## [US-137] Mostrar en la ficha del vehículo los botones según su estado
+Épica: E2 | Cubre: E2-R2 | Estimación: M | Depende de: e2-reservar, e2-mantenimiento, e2-devolver | Change: e2-web | Capacidad: web | Estado-CR: -
+Decisiones: D-023
+Como USUARIO quiero ver en la ficha de un vehículo qué puedo hacer con él para no pulsar acciones que no me corresponden.
+
+Escenario: [US-137] CA1 [E2-R2] u1 ve la ficha de P-004 DISPONIBLE con los dos botones habilitados
+  Dado P-004 DISPONIBLE, batería 88, en ST-01 Ágora; u1 sin reserva ni préstamo; reloj 09:10 (reserva_min=10)
+  Cuando u1 en PANTALLA ficha de vehículo abre la ficha de P-004
+  Entonces se ve la cabecera 'P-004 · Patinete · Ágora · batería 88 %', el estado '● DISPONIBLE', el botón 'Reservar 10 min' habilitado y el botón 'Desbloquear' habilitado
+  Origen: B-126
+
+Escenario: [US-137] CA2 [E2-R2] u2 ve la ficha de B-060 AVERIADO con los dos botones deshabilitados
+  Dado B-060 AVERIADO; u2 sin reserva ni préstamo; reloj 09:10
+  Cuando u2 en PANTALLA ficha de vehículo abre la ficha de B-060
+  Entonces se ve el botón 'Reservar 10 min' deshabilitado y el botón 'Desbloquear' deshabilitado, B-060 sigue AVERIADO y no aparece el panel 'Tu préstamo'
+  Origen: B-128
+
+Escenario: [US-137] CA3 [E2-R2] u2 ve la ficha de P-003 RESERVADO por u1 con los dos botones deshabilitados
+  Dado P-003 RESERVADO por u1; u2 sin reserva ni préstamo; reloj 09:10
+  Cuando u2 en PANTALLA ficha de vehículo abre la ficha de P-003
+  Entonces se ve el estado '● RESERVADO', el botón 'Reservar 10 min' deshabilitado y el botón 'Desbloquear' deshabilitado, P-003 sigue RESERVADO y no aparece el panel 'Tu préstamo'
+  Origen: B-129
+
+Escenario: [US-137] CA4 [E2-R2] u1 ve la ficha de P-003 reservado por él con solo Desbloquear habilitado
+  Dado P-003 RESERVADO por u1 a las 09:10; reloj 09:15 (reserva_min=10)
+  Cuando u1 en PANTALLA ficha de vehículo abre la ficha de P-003
+  Entonces se ve el estado '● RESERVADO', el botón 'Reservar 10 min' deshabilitado y el botón 'Desbloquear' habilitado, y P-003 sigue RESERVADO
+  Origen: B-130
+
+Escenario: [US-137] CA5 [E2-R2] u2 ve la ficha de B-001 EN_USO con los dos botones deshabilitados
+  Dado B-001 EN_USO por u1; u2 sin reserva ni préstamo; reloj 09:50
+  Cuando u2 en PANTALLA ficha de vehículo abre la ficha de B-001
+  Entonces se ve el botón 'Reservar 10 min' deshabilitado y el botón 'Desbloquear' deshabilitado, y B-001 sigue EN_USO
+  Origen: B-153
+
+Escenario: [US-137] CA6 [E2-R2] u1 con préstamo en curso ve la ficha de B-002 con los dos botones deshabilitados
+  Dado u1 con préstamo de B-001 EN_CURSO; B-002 DISPONIBLE; reloj 09:50
+  Cuando u1 en PANTALLA ficha de vehículo abre la ficha de B-002
+  Entonces se ve el botón 'Reservar 10 min' deshabilitado y el botón 'Desbloquear' deshabilitado, y B-002 sigue DISPONIBLE
+  Origen: B-154
+
+Escenario: [US-137] CA7 [E2-R2] u1 con reserva activa ve la ficha de P-003 con los dos botones deshabilitados
+  Dado u1 con reserva ACTIVA de P-002; P-003 DISPONIBLE; reloj 09:15 (reserva_min=10)
+  Cuando u1 en PANTALLA ficha de vehículo abre la ficha de P-003
+  Entonces se ve el botón 'Reservar 10 min' deshabilitado y el botón 'Desbloquear' deshabilitado, y P-003 sigue DISPONIBLE
+  Origen: B-155
+
+## [US-138] Desbloquear y reservar desde la ficha del vehículo
+Épica: E2 | Cubre: E2-R2, E2-R5 | Estimación: M | Depende de: e2-reservar, e2-mantenimiento, e2-devolver | Change: e2-web | Capacidad: web | Estado-CR: -
+Decisiones: D-005, D-022, D-024, D-078
+Como USUARIO quiero desbloquear o reservar desde la ficha y ver el resultado o el aviso para empezar mi viaje o saber por qué no puedo.
+
+Escenario: [US-138] CA1 [E2-R2] u1 desbloquea B-001 desde la ficha y aparece Tu préstamo
+  Dado B-001 DISPONIBLE en ST-01 Ágora; u1 sin reserva ni préstamo; reloj 09:10
+  Cuando u1 en PANTALLA ficha de vehículo pulsa Desbloquear
+  Entonces responde 201, B-001 pasa a EN_USO, prestamo.estado=EN_CURSO, aparece el panel 'Tu préstamo BC-XXXX' con 'B-001 · desde Ágora' y se ven el selector 'Devolver en' y el botón 'Devolver'
+  Origen: B-127
+
+Escenario: [US-138] CA2 [E2-R2] u2 ve el aviso VEHICULO_NO_DISPONIBLE al reservar P-003 que u1 acaba de reservar
+  Dado u2 con la ficha de P-003 abierta cuando P-003 estaba DISPONIBLE; después u1 reserva P-003; reloj 09:10 (reserva_min=10)
+  Cuando u2 en PANTALLA ficha de vehículo pulsa Reservar 10 min
+  Entonces responde 409 con code VEHICULO_NO_DISPONIBLE, se ve el aviso con el texto de la API y el code entre paréntesis (VEHICULO_NO_DISPONIBLE) y P-003 sigue RESERVADO
+  Origen: B-156
+
+Escenario: [US-138] CA3 [E2-R5] u1 desbloquea P-017 con batería 20 desde la ficha
+  Dado P-017 DISPONIBLE, batería 20 (límite), en ST-06 Área Deportiva; reloj 09:10 (bateria_min=20)
+  Cuando u1 en PANTALLA ficha de vehículo pulsa Desbloquear
+  Entonces responde 201, el botón 'Reservar 10 min' y el botón 'Desbloquear' estaban habilitados antes de pulsar, P-017 pasa a EN_USO, aparece el panel 'Tu préstamo BC-XXXX' y no se muestra el aviso BATERIA_INSUFICIENTE
+  Origen: B-135
+
+Escenario: [US-138] CA4 [E2-R5] u1 reserva P-017 con batería 20 desde la ficha
+  Dado P-017 DISPONIBLE, batería 20 (límite), en ST-06 Área Deportiva; reloj 09:10 (bateria_min=20; reserva_min=10)
+  Cuando u1 en PANTALLA ficha de vehículo pulsa Reservar 10 min
+  Entonces responde 201, P-017 pasa a RESERVADO, reserva.expiraEn=09:20 y no se muestra el aviso BATERIA_INSUFICIENTE
+  Origen: B-136
+
+## [US-139] Avisar en la ficha de la batería insuficiente
+Épica: E2 | Cubre: E2-R5 | Estimación: M | Depende de: e2-reservar, e2-mantenimiento, e2-devolver | Change: e2-web | Capacidad: web | Estado-CR: -
+Decisiones: D-005, D-022
+Como USUARIO quiero ver un aviso cuando un patinete tiene la batería baja para no intentar usarlo.
+
+Escenario: [US-139] CA1 [E2-R5] u1 ve el aviso BATERIA_INSUFICIENTE al abrir la ficha de P-018 con batería 19
+  Dado P-018 DISPONIBLE, batería 19, en ST-07 CPI; reloj 09:10 (bateria_min=20)
+  Cuando u1 en PANTALLA ficha de vehículo abre la ficha de P-018
+  Entonces se ve el aviso 'Este patinete no tiene batería suficiente (BATERIA_INSUFICIENTE)', el estado '● DISPONIBLE', el botón 'Reservar 10 min' deshabilitado y el botón 'Desbloquear' deshabilitado, y P-018 sigue DISPONIBLE
+  Origen: B-131
+
+Escenario: [US-139] CA2 [E2-R5] u1 pulsa Reservar 10 min deshabilitado en P-018 y no se envía nada
+  Dado P-018 DISPONIBLE, batería 19, en ST-07 CPI; reloj 09:10 (bateria_min=20)
+  Cuando u1 en PANTALLA ficha de vehículo pulsa el botón 'Reservar 10 min' deshabilitado
+  Entonces no se envía ninguna petición, P-018 sigue DISPONIBLE, no aparece cuenta atrás de reserva y el aviso BATERIA_INSUFICIENTE sigue visible
+  Origen: B-132
+
+Escenario: [US-139] CA3 [E2-R5] u1 pulsa Desbloquear deshabilitado en P-018 y no se envía nada
+  Dado P-018 DISPONIBLE, batería 19, en ST-07 CPI; reloj 09:10 (bateria_min=20)
+  Cuando u1 en PANTALLA ficha de vehículo pulsa el botón 'Desbloquear' deshabilitado
+  Entonces no se envía ninguna petición, P-018 sigue DISPONIBLE, no aparece el panel 'Tu préstamo' y el aviso BATERIA_INSUFICIENTE sigue visible
+  Origen: B-133
+
+Escenario: [US-139] CA4 [E2-R5] u1 ve el aviso BATERIA_INSUFICIENTE al abrir la ficha de P-019 con batería 10
+  Dado P-019 DISPONIBLE, batería 10; reloj 09:10 (bateria_min=20)
+  Cuando u1 en PANTALLA ficha de vehículo abre la ficha de P-019
+  Entonces se ve el aviso 'Este patinete no tiene batería suficiente (BATERIA_INSUFICIENTE)', el botón 'Reservar 10 min' deshabilitado y el botón 'Desbloquear' deshabilitado, y P-019 sigue DISPONIBLE
+  Origen: B-134
+
+Escenario: [US-139] CA5 [E2-R5] u1 no ve aviso de batería al abrir la ficha de P-004 con batería 88
+  Dado P-004 DISPONIBLE, batería 88, en ST-01 Ágora; reloj 09:10 (bateria_min=20)
+  Cuando u1 en PANTALLA ficha de vehículo abre la ficha de P-004
+  Entonces no se muestra el aviso BATERIA_INSUFICIENTE, el botón 'Reservar 10 min' está habilitado y el botón 'Desbloquear' está habilitado
+  Origen: B-152
+
+## [US-140] Mostrar la reserva activa con cuenta atrás y su caducidad
+Épica: E2 | Cubre: E2-R6 | Estimación: M | Depende de: e2-reservar, e2-mantenimiento, e2-devolver | Change: e2-web | Capacidad: web | Estado-CR: -
+Decisiones: D-020, D-021, D-078
+Como USUARIO quiero ver cuánto me queda de reserva para llegar al vehículo antes de que caduque.
+
+Escenario: [US-140] CA1 [E2-R6] u1 reserva P-002 desde la ficha y ve la cuenta atrás 10:00
+  Dado P-002 DISPONIBLE, batería 96, en ST-01 Ágora; u1 sin reserva ni préstamo; reloj 09:10 (reserva_min=10)
+  Cuando u1 en PANTALLA ficha de vehículo pulsa Reservar 10 min
+  Entonces responde 201, P-002 pasa a RESERVADO, reserva.estado=ACTIVA, reserva.expiraEn=09:20, se ve el estado '● RESERVADO' y el panel de la reserva activa muestra la cuenta atrás 10:00 (mm:ss)
+  Origen: B-137
+
+Escenario: [US-140] CA2 [E2-R6] u1 ve la cuenta atrás 05:00 a las 09:15
+  Dado P-002 RESERVADO por u1 desde 09:10 (expiraEn 09:20); reloj 09:15 (reserva_min=10)
+  Cuando u1 en PANTALLA reserva activa ve la reserva de P-002
+  Entonces se ve la cuenta atrás del panel de la reserva 05:00 (mm:ss, calculada desde expiraEn 09:20), P-002 sigue RESERVADO, reserva.estado=ACTIVA y el botón 'Desbloquear' habilitado
+  Origen: B-138
+
+Escenario: [US-140] CA3 [E2-R6] u1 ve la cuenta atrás 00:01 a las 09:19:59
+  Dado P-002 RESERVADO por u1 desde 09:10 (expiraEn 09:20); reloj 09:19:59 (reserva_min=10)
+  Cuando u1 en PANTALLA reserva activa ve la reserva de P-002
+  Entonces se ve la cuenta atrás del panel de la reserva 00:01 (mm:ss), P-002 sigue RESERVADO, reserva.estado=ACTIVA y el botón 'Desbloquear' habilitado
+  Origen: B-139
+
+Escenario: [US-140] CA4 [E2-R6] u1 desbloquea P-002 desde el panel de la reserva a las 09:15
+  Dado P-002 RESERVADO por u1 desde 09:10 (expiraEn 09:20); reloj 09:15 (reserva_min=10)
+  Cuando u1 en PANTALLA reserva activa pulsa Desbloquear
+  Entonces responde 201, P-002 pasa a EN_USO, reserva.estado=CONSUMIDA, prestamo.estado=EN_CURSO y aparece el panel 'Tu préstamo BC-XXXX'
+  Origen: B-140
+
+Escenario: [US-140] CA5 [E2-R6] u1 ve caducar la reserva de P-002 al llegar la cuenta atrás a 00:00
+  Dado P-002 RESERVADO por u1 desde 09:10 (expiraEn 09:20) con el panel de la reserva abierto; reloj 09:20:00; el mantenimiento no se ha ejecutado (reserva_min=10)
+  Cuando u1 en PANTALLA reserva activa ve que la cuenta atrás llega a 00:00
+  Entonces desaparece el panel de la reserva, vuelve el botón 'Reservar 10 min', aparece el aviso RESERVA_CADUCADA y P-002 sigue RESERVADO
+  Origen: B-141
+
+Escenario: [US-140] CA6 [E2-R6] u1 ve caducar la reserva de P-002 tras el mantenimiento de las 09:21
+  Dado P-002 RESERVADO por u1 desde 09:10 con el panel de la reserva abierto; reloj 09:21 (reserva_min=10)
+  Cuando u1 en PANTALLA reserva activa ejecuta POST /api/mantenimiento/ejecutar a las 09:21
+  Entonces responde 200, P-002 pasa a DISPONIBLE, reserva.estado=CADUCADA, desaparece el panel de la reserva, vuelve el botón 'Reservar 10 min' y aparece el aviso RESERVA_CADUCADA
+  Origen: B-142
+
+Escenario: [US-140] CA7 [E2-R6] u1 ve la pantalla sin reserva tras el mantenimiento de las 09:21
+  Dado reserva de P-002 CADUCADA tras el mantenimiento de las 09:21; P-002 DISPONIBLE; reloj 09:21 (reserva_min=10)
+  Cuando u1 en PANTALLA reserva activa ve la pantalla tras el mantenimiento
+  Entonces no se muestra el panel de la reserva ni cuenta atrás, el botón 'Reservar 10 min' es visible, el aviso RESERVA_CADUCADA es visible, no aparece el panel 'Tu préstamo' y P-002 sigue DISPONIBLE
+  Origen: B-143
+
+## [US-141] Mostrar el préstamo en curso con su cronómetro
+Épica: E2 | Cubre: E2-R7 | Estimación: M | Depende de: e2-reservar, e2-mantenimiento, e2-devolver | Change: e2-web | Capacidad: web | Estado-CR: -
+Decisiones: D-025, D-028, D-078
+Como USUARIO quiero ver mi préstamo en curso y el tiempo que llevo para saber cuánto llevo de viaje.
+
+Escenario: [US-141] CA1 [E2-R7] u1 ve el panel Tu préstamo con cronómetro 00:40:00 y Devolver deshabilitado
+  Dado u1 con préstamo BC-XXXX de B-001 EN_CURSO desde 09:10 en ST-01 Ágora; ninguna estación elegida en el selector; reloj 09:50
+  Cuando u1 en PANTALLA préstamo en curso ve el panel 'Tu préstamo'
+  Entonces se ve 'Tu préstamo BC-XXXX', 'B-001 · desde Ágora', el cronómetro 00:40:00 (hh:mm:ss), el selector 'Devolver en' visible y el botón 'Devolver' deshabilitado
+  Origen: B-144
+
+Escenario: [US-141] CA2 [E2-R7] u2 no ve el panel Tu préstamo de u1
+  Dado u1 con préstamo de B-001 EN_CURSO; u2 sin reserva ni préstamo; reloj 09:50
+  Cuando u2 en PANTALLA préstamo en curso abre la pantalla como u2
+  Entonces no se muestra el panel 'Tu préstamo' de u1 y B-001 sigue EN_USO
+  Origen: B-145
+
+Escenario: [US-141] CA3 [E2-R7] u1 ve el cronómetro 00:00:00 al empezar el préstamo
+  Dado u1 con préstamo BC-XXXX de B-001 EN_CURSO desde 09:10; reloj 09:10
+  Cuando u1 en PANTALLA préstamo en curso ve el panel 'Tu préstamo'
+  Entonces se ve el cronómetro 00:00:00 (hh:mm:ss, cuenta hacia arriba)
+  Origen: B-157
+
+Escenario: [US-141] CA4 [E2-R7] u1 ve el cronómetro 04:00:01 a las 13:10:01 sin cambio de aspecto
+  Dado u1 con préstamo de B-001 EN_CURSO desde 09:10; reloj 13:10:01 (supera 240 min) (exceso_min=240)
+  Cuando u1 en PANTALLA préstamo en curso ve el panel 'Tu préstamo'
+  Entonces se ve el cronómetro 04:00:01 (hh:mm:ss), sigue contando sin cambiar de aspecto y el panel 'Tu préstamo' sigue visible
+  Origen: B-158
+
+Escenario: [US-141] CA5 [E2-R7] u1 ve el cronómetro 04:20:00 a las 13:30 sin cambio de aspecto
+  Dado u1 con préstamo de B-001 EN_CURSO desde 09:10; reloj 13:30 (exceso_min=240)
+  Cuando u1 en PANTALLA préstamo en curso ve el panel 'Tu préstamo'
+  Entonces se ve el cronómetro 04:20:00 (hh:mm:ss) y sigue contando sin cambiar de aspecto
+  Origen: B-159
+
+## [US-142] Devolver el vehículo desde la pantalla eligiendo estación
+Épica: E2 | Cubre: E2-R7, E2-R8, E2-R9, E2-R10 | Estimación: M | Depende de: e2-reservar, e2-mantenimiento, e2-devolver | Change: e2-web | Capacidad: web | Estado-CR: -
+Decisiones: D-026, D-027, D-028, D-074, D-075, D-078
+Como USUARIO quiero elegir una estación y devolver mi vehículo para terminar el viaje y ver su resumen.
+
+Escenario: [US-142] CA1 [E2-R7] u1 no puede pulsar Devolver sin estación elegida y no se envía nada
+  Dado u1 con préstamo de B-001 EN_CURSO desde 09:10; ninguna estación elegida en el selector 'Devolver en'; reloj 09:50
+  Cuando u1 en PANTALLA devolver pulsa el botón 'Devolver' deshabilitado
+  Entonces no se envía ninguna petición (nunca se envía {}), el préstamo sigue EN_CURSO, B-001 sigue EN_USO y no se muestra aviso PARAMETRO_INVALIDO
+  Origen: B-160
+
+Escenario: [US-142] CA2 [E2-R7] u1 elige ETSA en el selector y Devolver se habilita
+  Dado u1 con préstamo de B-001 EN_CURSO desde 09:10; ninguna estación elegida en el selector; reloj 09:50
+  Cuando u1 en PANTALLA selector de estación elige ETSA (ST-05) en 'Devolver en'
+  Entonces el botón 'Devolver' queda habilitado y el préstamo sigue EN_CURSO
+  Origen: B-161
+
+Escenario: [US-142] CA3 [E2-R8] u1 ve en el selector las 8 estaciones activas incluida la llena ST-07
+  Dado u1 con préstamo de B-001 EN_CURSO desde 09:10 en ST-01; panel 'Tu préstamo' abierto; ETSA (ST-05) activa; ST-07 CPI con 12 vehículos de 12; ST-09 Cubos activa=false
+  Cuando u1 en PANTALLA selector de estación abre 'Devolver en'
+  Entonces la lista incluye las 8 estaciones activas ST-01 a ST-08, entre ellas 'ETSA' (ST-05) y la llena ST-07 CPI, y ninguna estación está preseleccionada
+  Origen: B-146
+
+Escenario: [US-142] CA4 [E2-R8] u1 no ve ST-09 Cubos inactiva en el selector
+  Dado u1 con préstamo de B-001 EN_CURSO desde 09:10; ST-09 Cubos activa=false
+  Cuando u1 en PANTALLA selector de estación abre 'Devolver en'
+  Entonces la lista no incluye ST-09 Cubos, desde la pantalla no se puede enviar {estacionId: ST-09} y el panel 'Tu préstamo' sigue visible
+  Origen: B-147
+
+Escenario: [US-142] CA5 [E2-R9] u1 ve el aviso ESTACION_LLENA al devolver en ST-07 con 12 de 12
+  Dado u1 con préstamo de B-001 EN_CURSO; ST-07 CPI con 12 vehículos de 12 (docksLibres=0) elegida en el selector
+  Cuando u1 en PANTALLA devolver pulsa Devolver {estacionId: ST-07}
+  Entonces responde 409 con code ESTACION_LLENA, el botón 'Devolver' estaba habilitado antes de pulsar, se ve el aviso con el code ESTACION_LLENA entre paréntesis, el préstamo sigue EN_CURSO, B-001 sigue EN_USO y el panel 'Tu préstamo' sigue visible
+  Origen: B-148
+
+Escenario: [US-142] CA6 [E2-R9] u1 devuelve en ST-07 con 11 de 12 desde la pantalla
+  Dado u1 con préstamo de B-001 EN_CURSO; ST-07 CPI con 11 vehículos de 12 (docksLibres=1, límite) elegida en el selector
+  Cuando u1 en PANTALLA devolver pulsa Devolver {estacionId: ST-07}
+  Entonces responde 200, el préstamo pasa a FINALIZADO, B-001 pasa a DISPONIBLE, B-001 estacionId=ST-07 y no se muestra aviso ESTACION_LLENA
+  Origen: B-149
+
+Escenario: [US-142] CA7 [E2-R10] u1 devuelve B-001 en ETSA a las 09:50 y ve el resumen de 40 minutos
+  Dado u1 con préstamo de B-001 EN_CURSO desde 09:10 en ST-01 Ágora; ETSA (ST-05) elegida en el selector; reloj 09:50
+  Cuando u1 en PANTALLA devolver pulsa Devolver {estacionId: ST-05}
+  Entonces responde 200, minutos=40, el préstamo pasa a FINALIZADO, B-001 pasa a DISPONIBLE, B-001 estacionId=ST-05, prestamo.estacionDestinoId=ST-05, desaparece el panel 'Tu préstamo' y se muestra un resumen con 40 minutos y la estación ETSA
+  Origen: B-150
+
+Escenario: [US-142] CA8 [E2-R10] u1 devuelve B-001 en ETSA a las 09:50:01 y ve el resumen de 41 minutos
+  Dado u1 con préstamo de B-001 EN_CURSO desde 09:10; ETSA (ST-05) elegida en el selector; reloj 09:50:01
+  Cuando u1 en PANTALLA devolver pulsa Devolver {estacionId: ST-05}
+  Entonces responde 200, minutos=41, el préstamo pasa a FINALIZADO, B-001 pasa a DISPONIBLE, desaparece el panel 'Tu préstamo' y se muestra un resumen con 41 minutos y la estación ETSA
+  Origen: B-151
+
 ## Pendiente
-- Pantallas: no hay change e2-web; las pantallas las hace Sergas en un change web aparte. El selector "Devolver en", la cuenta atrás de la reserva y "Tu préstamo" en curso siguen sin requisito (D-078) y anotados en dependencias.md.
+- Pantallas: el change e2-web recoge las 36 filas de pantalla (B-126 a B-161). El selector "Devolver en", la cuenta atrás de la reserva y "Tu préstamo" ya tienen requisito (D-020 a D-029, D-078).
+- Numeración de las historias web: el bloque E2 (US-20 a US-39) está agotado y US-40 a US-136 están ocupados por E3 y los CR; se usan US-137 a US-142. Una persona debe confirmar o reasignar el rango.
+- e2-web agrupa 6 historias (36 escenarios), más de las 3 por change que marca la regla; se mantiene un solo change por indicación de la persona.
+- Cobertura previa: las filas B-56, B-57 y B-58 (E2-R10) no figuraban en la tabla de cobertura anterior y siguen sin historia; no se tocan por indicación de la persona.
 - Los escenarios de A-13/B-33 y A-14/B-35 son duplicados de contenido; se mantienen por trazabilidad con título distinto.
 - Cerrados por D-068: el rol de POST /mantenimiento/ejecutar (cualquier usuario autenticado), el cuerpo de respuesta ({ reservasCaducadas, prestamosExcedidos }) y la ausencia de errores propios.
 - Siguen abiertos (B): NO_ENCONTRADO y PARAMETRO_INVALIDO no están en el _catalogo de contrato.json; formato del id de Prestamo en la ruta (B-108 usa 99999); qué estado tiene reserva.estado tras un primer RESERVA_CADUCADA sin mantenimiento (B-105 solo cubre el reintento tras el mantenimiento).
@@ -991,3 +1240,39 @@ Escenario: [US-39] CA5 [E2-R12] el mantenimiento a las 13:10:00 no marca excedid
 | B-54 | US-35 CA2 |
 | B-55 | US-35 CA3 |
 | B-114 | US-35 CA4 |
+| B-126 | US-137 CA1 |
+| B-128 | US-137 CA2 |
+| B-129 | US-137 CA3 |
+| B-130 | US-137 CA4 |
+| B-153 | US-137 CA5 |
+| B-154 | US-137 CA6 |
+| B-155 | US-137 CA7 |
+| B-127 | US-138 CA1 |
+| B-156 | US-138 CA2 |
+| B-135 | US-138 CA3 |
+| B-136 | US-138 CA4 |
+| B-131 | US-139 CA1 |
+| B-132 | US-139 CA2 |
+| B-133 | US-139 CA3 |
+| B-134 | US-139 CA4 |
+| B-152 | US-139 CA5 |
+| B-137 | US-140 CA1 |
+| B-138 | US-140 CA2 |
+| B-139 | US-140 CA3 |
+| B-140 | US-140 CA4 |
+| B-141 | US-140 CA5 |
+| B-142 | US-140 CA6 |
+| B-143 | US-140 CA7 |
+| B-144 | US-141 CA1 |
+| B-145 | US-141 CA2 |
+| B-157 | US-141 CA3 |
+| B-158 | US-141 CA4 |
+| B-159 | US-141 CA5 |
+| B-160 | US-142 CA1 |
+| B-161 | US-142 CA2 |
+| B-146 | US-142 CA3 |
+| B-147 | US-142 CA4 |
+| B-148 | US-142 CA5 |
+| B-149 | US-142 CA6 |
+| B-150 | US-142 CA7 |
+| B-151 | US-142 CA8 |
