@@ -10,7 +10,8 @@
     "build": "npm run build --workspaces --if-present",
     "seed": "npm run seed -w apps/api",
     "test:sistema": "node --test \"test/sistema/*.test.mjs\"",
-    "test": "npm run test --workspaces --if-present && npm run test:sistema"
+    "test": "npm run test --workspaces --if-present && npm run test:sistema",
+    "predev": "npm run seed"
   },
   "allowScripts": {
     "better-sqlite3@12.11.1": true,
