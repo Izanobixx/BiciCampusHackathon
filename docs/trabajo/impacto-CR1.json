@@ -30,9 +30,74 @@
     "CR1-C8"
   ],
   "desconocidas": [],
-  "changes": [],
-  "tests": [],
-  "specs": [],
+  "changes": [
+    "e1-contrato",
+    "e1-web"
+  ],
+  "tests": [
+    {
+      "fichero": "apps/api/test/aceptacion/e1-busqueda.test.ts",
+      "reglas": [
+        "E1-R5"
+      ]
+    },
+    {
+      "fichero": "apps/api/test/aceptacion/e1-contrato.test.ts",
+      "reglas": [
+        "E1-R5"
+      ]
+    },
+    {
+      "fichero": "apps/api/test/aceptacion/e1-estaciones.test.ts",
+      "reglas": [
+        "E1-R2",
+        "E1-R3"
+      ]
+    },
+    {
+      "fichero": "apps/api/test/aceptacion/e2-devolver.test.ts",
+      "reglas": [
+        "E2-R8",
+        "E2-R9",
+        "E2-R10"
+      ]
+    },
+    {
+      "fichero": "apps/api/test/aceptacion/e2-reservar.test.ts",
+      "reglas": [
+        "E2-R2"
+      ]
+    },
+    {
+      "fichero": "apps/web/test/aceptacion/e1-web.test.tsx",
+      "reglas": [
+        "E1-R2",
+        "E1-R3",
+        "E1-R5"
+      ]
+    }
+  ],
+  "specs": [
+    {
+      "fichero": "openspec/specs/estaciones/spec.md",
+      "capacidad": "estaciones",
+      "reglas": [
+        "E1-R2",
+        "E1-R3",
+        "E1-R5"
+      ]
+    },
+    {
+      "fichero": "openspec/specs/prestamos/spec.md",
+      "capacidad": "prestamos",
+      "reglas": [
+        "E2-R2",
+        "E2-R8",
+        "E2-R9",
+        "E2-R10"
+      ]
+    }
+  ],
   "modo": "COMPLETO",
   "motivo": "el CR define reglas propias (CR1-C1, CR1-C2, CR1-C3, CR1-C4, CR1-C5, CR1-C6, CR1-C7, CR1-C8)"
 }

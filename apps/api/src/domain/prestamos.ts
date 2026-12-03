@@ -10,6 +10,8 @@ export interface ContextoAcceso {
   /** Reservas ACTIVA del usuario (cualquier vehículo). */
   reservasActivas: readonly { vehiculoId: string; expira: Date }[];
   tienePrestamoEnCurso: boolean;
+  /** La reserva más reciente del usuario sobre este vehículo está CADUCADA y sin avisar. */
+  reservaCaducadaSinAvisar: boolean;
   /** Fechas de fin de sus préstamos FINALIZADO con excedido. */
   excesos: readonly Date[];
   politicaBloqueo: (excesos: readonly Date[], now: Date) => { bloqueado: boolean; hasta: Date | null };
@@ -54,6 +56,16 @@ export function excedidoTrasViaje(minutos: number, yaExcedido: boolean): boolean
   return yaExcedido || minutos > negocio.excesoMin;
 }
 
+/** Reservas ACTIVA ya vencidas [E2-R6]. */
+export function reservasACaducar<T extends { expira: Date }>(reservas: readonly T[], now: Date): T[] {
+  return reservas.filter((r) => now >= r.expira);
+}
+
+/** Préstamos EN_CURSO aún no excedidos que superan el límite [E2-R12]. */
+export function prestamosAExceder<T extends { inicio: Date; excedido: boolean }>(prestamos: readonly T[], now: Date): T[] {
+  return prestamos.filter((p) => !p.excedido && excedidoTrasViaje(minutosViaje(p.inicio, now), false));
+}
+
 export interface ContextoDevolucion {
   usuarioId: string;
   prestamo: { usuarioId: string; estado: string } | undefined;
@@ -75,9 +87,14 @@ export function validarAcceso(c: ContextoAcceso, now: Date): void {
   if (!dentroDeHorario(now)) throw new ErrorNegocio("FUERA_DE_SERVICIO", "Fuera del horario de servicio");
 
   const v = c.vehiculo;
-  const reservaPropia = c.reservasActivas.some((r) => r.vehiculoId === v.id && now < r.expira);
-  const disponible = v.estado === "DISPONIBLE" || (c.accion === "desbloquear" && v.estado === "RESERVADO" && reservaPropia);
+  const reservaPropia = c.reservasActivas.find((r) => r.vehiculoId === v.id);
+  const disponible = v.estado === "DISPONIBLE" || (c.accion === "desbloquear" && v.estado === "RESERVADO" && !!reservaPropia);
   if (!disponible) throw new ErrorNegocio("VEHICULO_NO_DISPONIBLE", "El vehículo no está disponible");
+
+  // [E2-R6]
+  if (c.accion === "desbloquear" && ((reservaPropia && now >= reservaPropia.expira) || c.reservaCaducadaSinAvisar)) {
+    throw new ErrorNegocio("RESERVA_CADUCADA", "Tu reserva ha caducado");
+  }
 
   const b = c.politicaBloqueo(c.excesos, now);
   if (b.bloqueado && b.hasta !== null && now < b.hasta) {

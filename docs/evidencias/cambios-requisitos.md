@@ -15,3 +15,39 @@ Una sección por CR, generada por scripts/medir.mjs al cerrar.
 - Agentes o skills modificados: ninguno
 - Coste: 2.59 $
 
+## CR1
+
+- Llegada: 2026-12-02 19:05 (Europe/Madrid)
+- Cierre: 2026-12-03 12:42 (Europe/Madrid)
+- Minutos: 1056.8
+- Modo: COMPLETO
+- Reglas tocadas: CR1-C1, CR1-C2, CR1-C3, CR1-C4, CR1-C5, CR1-C6, CR1-C7, CR1-C8, E1-R2, E1-R3, E1-R5, E2-R2, E2-R8, E2-R9, E2-R10, E3-R3, E3-R4
+- Changes pausados: ninguno
+- Changes creados: ninguno
+- Tests modificados: 
+```
+apps/api/test/aceptacion/e1-busqueda.test.ts       | 185 +++++++++
+ apps/api/test/aceptacion/e1-contrato.test.ts       |  89 ++++
+ apps/api/test/aceptacion/e1-derivados.test.ts      | 207 ++++++++++
+ apps/api/test/aceptacion/e1-estaciones.test.ts     | 166 ++++++++
+ apps/api/test/aceptacion/e2-devolver.test.ts       | 282 +++++++++++++
+ apps/api/test/aceptacion/e2-mantenimiento.test.ts  | 219 ++++++++++
+ apps/api/test/aceptacion/e2-reservar.test.ts       | 418 +++++++++++++++++++
+ .../api/test/aceptacion/e5-exportar-viajes.test.ts | 185 +++++++++
+ apps/api/test/unit/derivados.test.ts               |  32 ++
+ apps/api/test/unit/estaciones.test.ts              |  13 +
+ apps/api/test/unit/exportacion.test.ts             |  29 ++
+ apps/api/test/unit/horario.test.ts                 |  13 +
+ apps/api/test/unit/ordenacion.test.ts              |  22 +
+ apps/api/test/unit/vehiculos.test.ts               |  28 ++
+ apps/web/test/aceptacion/e1-web.test.tsx           | 451 +++++++++++++++++++++
+ apps/web/test/unit/FilaDocks.test.tsx              |  27 ++
+ 16 files changed, 2366 insertions(+)
+```
+- Agentes o skills modificados: 
+```
+c2124be feat(skill): diseno-bicicampus alineada con Andén de cristal
+```
+  INCUMPLIDO: durante un CR no se modifica ningún agente ni ninguna skill.
+- Coste: 11.78 $
+

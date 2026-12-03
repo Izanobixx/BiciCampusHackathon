@@ -18,9 +18,15 @@
 |---|---|---|---|---|---|
 | e2-mantenimiento | US-31, US-32, US-39 | prestamos | Enric | 6 |  |
 
+## Ola 3
+
+| change | historias | capacidades | carril | coste | estado-cr |
+|---|---|---|---|---|---|
+| e2-web | US-137, US-138, US-139, US-140, US-141, US-142 | web | Enric | 12 |  |
+
 ## Coste
 
-- coste estimado: 40
+- coste estimado: 52
 - presupuesto restante: sin dato
 - resultado: sin comparar
 
