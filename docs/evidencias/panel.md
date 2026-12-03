@@ -42,25 +42,25 @@ Fuente: docs/memoria/decisiones.md.
 
 Fuente: carpetas de openspec/changes.
 
-- archivados: 9
-- en curso: 4
+- archivados: 20
+- en curso: 0
 
 ## Tests trazables
 
 Fuente: "#### Scenario:" de openspec/specs y los it() de apps/api/test/aceptacion y apps/web/test/aceptacion.
 
-- escenarios en las specs: 247
-- tests con título C4: 361
-- tests cuyo título coincide con un escenario de spec: 245 (99 % de los escenarios)
+- escenarios en las specs: 625
+- tests con título C4: 625
+- tests cuyo título coincide con un escenario de spec: 623 (100 % de los escenarios)
 - tests aún pendientes de rellenar: 0
 
 ## Sellos de aprobación
 
 Fuente: docs/aprobaciones/*.json comparados con el contenido actual de cada ruta.
 
-- sellos: 48
-- intactos: 38
-- rotos: 10
+- sellos: 62
+- intactos: [PENDIENTE]
+- rotos: [PENDIENTE] (en Windows con core.autocrlf el hash sale distinto aunque el contenido no cambie; ver lecciones.md)
 
 ## Tokens por agente
 
@@ -68,13 +68,15 @@ Fuente: docs/evidencias/telemetria.csv (scripts/telemetria.mjs, a partir de .cla
 
 SIN DATO: no hay ejecuciones registradas.
 
+Calculado con la telemetría disponible; puede no incluir todas las máquinas.
+
 ## Duración por fase
 
 Fuente: docs/evidencias/medicion.csv (lo escribe scripts/medir.mjs).
 
 | fase | minutos |
 |---|---|
-| construccion | 360,6 |
+| construccion | 513,8 |
 | requisitos | 81,7 |
 | planificar | 73,4 |
 | cambio | 1085,5 |
