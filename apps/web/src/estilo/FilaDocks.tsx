@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 import "./tokens.css";
 import "./FilaDocks.css";
 
@@ -6,73 +6,84 @@ export type VehiculoDock = {
   id: string;
   tipo: "BICI" | "PATINETE";
   estado: "DISPONIBLE" | "AVERIADO" | "RESERVADO" | "EN_USO";
-  bateria?: number | null;
-  /** La calcula la API (D-013). La web no repite el umbral. */
-  bateriaBaja?: boolean;
 };
 
 type Props = {
+  nombre: string;
   capacidad: number;
   vehiculos: VehiculoDock[];
-  /** Id del vehículo que se está reservando: sale de su dock y queda marcado. */
-  reservando?: string;
 };
 
-export function describirOcupacion(capacidad: number, vehiculos: VehiculoDock[]): string {
-  const ocupados = vehiculos.slice(0, capacidad);
-  const averiados = ocupados.filter((v) => v.estado === "AVERIADO").length;
-  const bicis = ocupados.filter((v) => v.estado !== "AVERIADO" && v.tipo === "BICI").length;
-  const patinetes = ocupados.filter((v) => v.estado !== "AVERIADO" && v.tipo === "PATINETE").length;
-  const partes = [
-    `${bicis} ${bicis === 1 ? "bici" : "bicis"}`,
-    `${patinetes} ${patinetes === 1 ? "patinete" : "patinetes"}`,
-  ];
-  if (averiados > 0) partes.push(`${averiados} ${averiados === 1 ? "averiado" : "averiados"}`);
-  return `${ocupados.length} de ${capacidad} docks ocupados: ${partes.join(", ")}`;
+const POR_FILA = 8;
+
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
+/** Resumen para lectores de pantalla: "Ágora: 16 docks, 6 libres, 0 reservados, 1 averiado". */
+export function describirAnden(nombre: string, capacidad: number, vehiculos: VehiculoDock[]): string {
+  const reservados = vehiculos.filter((v) => v.estado === "RESERVADO").length;
+  const averiados = vehiculos.filter((v) => v.estado === "AVERIADO").length;
+  const libres = Math.max(capacidad - vehiculos.length, 0);
+  return `${nombre}: ${capacidad} docks, ${plural(libres, "libre", "libres")}, ${plural(reservados, "reservado", "reservados")}, ${plural(averiados, "averiado", "averiados")}`;
 }
 
-function Caja({ clase }: { clase: string }) {
+export function IconoVehiculo({ tipo }: { tipo: "BICI" | "PATINETE" }) {
+  const bici = tipo === "BICI";
+  return (
+    <svg viewBox="0 0 30 48" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+      <circle cx="15" cy={bici ? 10 : 6} r={bici ? 7 : 4} />
+      <circle cx="15" cy={bici ? 38 : 42} r={bici ? 7 : 4} />
+      <path d={bici ? "M15 10v28M9 22h12" : "M15 10v28M8 26h14"} />
+    </svg>
+  );
+}
+
+function Caja({ clase, hijos }: { clase: string; hijos?: React.ReactNode }) {
   return (
     <div className={`caja ${clase}`}>
-      <span className="cara frente" />
-      <span className="cara lado" />
-      <span className="cara cima" />
+      <i className="cara tapa">{hijos}</i>
+      <i className="cara frente" />
+      <i className="cara lado" />
     </div>
   );
 }
 
-function Dock({ v, indice, reservando }: { v?: VehiculoDock; indice: number; reservando: boolean }) {
-  const clases = ["dock"];
-  const estilo = { "--indice": indice } as CSSProperties;
-  if (!v) clases.push("dock-libre");
-  else if (v.estado === "AVERIADO") clases.push("dock-averiado");
-  else {
-    clases.push(v.tipo === "BICI" ? "dock-bici" : "dock-patinete");
-    if (v.tipo === "PATINETE" && v.bateriaBaja) clases.push("dock-bateria-baja");
-  }
-  if (reservando) clases.push("dock-reservado");
+function Dock({ numero, v }: { numero: number; v?: VehiculoDock }) {
+  const luz = !v ? "apagada" : v.estado === "AVERIADO" ? "averiado" : v.estado === "RESERVADO" ? "reservado" : v.estado === "DISPONIBLE" ? "libre" : "apagada";
+  const color = v ? (v.estado === "AVERIADO" ? "averiado" : v.estado === "RESERVADO" ? "reservado" : v.tipo === "BICI" ? "bici" : "patinete") : "";
   return (
-    <li className={clases.join(" ")} style={estilo}>
-      <Caja clase="placa" />
-      {v && v.estado !== "AVERIADO" && (
-        <div className="caja vehiculo" style={{ "--nivel": `${v.bateria ?? 0}%` } as CSSProperties}>
-          <span className="cara frente">{v.tipo === "PATINETE" && <span className="nivel" />}</span>
-          <span className="cara lado" />
-          <span className="cara cima" />
-        </div>
-      )}
-      {v && v.estado === "AVERIADO" && <span className="franja" />}
-    </li>
+    <div className="dock">
+      <Caja clase="base" hijos={<b className={`luz luz-${luz}`} />} />
+      {v && <Caja clase={`vehiculo ${color}`} hijos={<IconoVehiculo tipo={v.tipo} />} />}
+      <span className="dock-numero num">{numero}</span>
+    </div>
   );
 }
 
-export function FilaDocks({ capacidad, vehiculos, reservando }: Props) {
-  const aria = describirOcupacion(capacidad, vehiculos) + (reservando ? `, ${reservando} reservado` : "");
+export function FilaDocks({ nombre, capacidad, vehiculos }: Props) {
+  const filas: number[][] = [];
+  for (let i = 0; i < capacidad; i += POR_FILA) {
+    filas.push(Array.from({ length: Math.min(POR_FILA, capacidad - i) }, (_, j) => i + j));
+  }
+  const girar = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const giro = ((e.clientX - r.left) / r.width - 0.5) * 10;
+    e.currentTarget.style.setProperty("--giro", `${giro}deg`);
+  };
   return (
-    <ul className="fila-docks" role="img" aria-label={aria} style={{ "--total": capacidad } as CSSProperties}>
-      {Array.from({ length: capacidad }, (_, i) => (
-        <Dock key={i} v={vehiculos[i]} indice={i} reservando={!!reservando && vehiculos[i]?.id === reservando} />
-      ))}
-    </ul>
+    <div
+      className="escena"
+      onPointerMove={girar}
+      onPointerLeave={(e) => e.currentTarget.style.removeProperty("--giro")}
+    >
+      <div className="anden" role="group" aria-label={describirAnden(nombre, capacidad, vehiculos)}>
+        {filas.map((fila) => (
+          <div className="anden-fila" key={fila[0]} style={{ "--n": fila.length } as CSSProperties}>
+            {fila.map((i) => (
+              <Dock key={i} numero={i + 1} v={vehiculos[i]} />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

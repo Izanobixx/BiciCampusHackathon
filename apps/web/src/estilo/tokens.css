@@ -1,74 +1,111 @@
-/* Tokens de BiciCampus (docs/diseno.md). Único sitio con colores, tamaños de letra y sombras. */
+/* Tokens de BiciCampus (docs/diseno.md §2 y §3). Único sitio con colores y sombras. */
 @import "@fontsource/barlow-semi-condensed/500.css";
 @import "@fontsource/barlow-semi-condensed/600.css";
+@import "@fontsource/barlow-semi-condensed/700.css";
 @import "@fontsource/atkinson-hyperlegible/400.css";
 @import "@fontsource/atkinson-hyperlegible/700.css";
 
 :root {
-  /* Color: 7 tonos con nombre */
-  --hormigon: #e9ecea;
-  --papel: #f8f9f8;
-  --asfalto: #1f2427;
-  --azul-senal: #1c4e8f;
-  --verde-dock: #2e7d4f;
-  --ambar-bateria: #c98a00;
-  --rojo-averia: #b8362b;
+  /* Marca y estado */
+  --azul: #1C4E8F;
+  --azul-2: #3D7BD6;
+  --verde: #2E7D4F;
+  --verde-2: #43C27A;
+  --ambar: #E0A21A;
+  --rojo: #D2483B;
+  --rojo-2: #B53A2F;
+
+  /* Texto */
+  --tinta: #16202A;
+  --tinta-2: #4C5A66;
+  --blanco: #FFFFFF;
+  --negro: #000000;
+
+  /* Texto de estado (contraste AA) */
+  --verde-texto: color-mix(in srgb, var(--verde) 80%, var(--negro));
+  --ambar-texto: color-mix(in srgb, var(--ambar) 60%, var(--negro));
+  --rojo-texto: color-mix(in srgb, var(--rojo) 80%, var(--negro));
+
+  /* Fondo */
+  --fondo: #DDE6EE;
+  --mancha-cielo: #9CC3F0;
+  --mancha-menta: #A9E3C1;
+  --mancha-ambar: #F6D98E;
+  --mancha-lavanda: #C9D6FF;
+
+  /* Vidrio y blancos translúcidos */
+  --vidrio: rgba(255, 255, 255, .52);
+  --vidrio-borde: rgba(255, 255, 255, .75);
+  --blanco-35: rgba(255, 255, 255, .35);
+  --blanco-40: rgba(255, 255, 255, .40);
+  --blanco-45: rgba(255, 255, 255, .45);
+  --blanco-50: rgba(255, 255, 255, .50);
+  --blanco-55: rgba(255, 255, 255, .55);
+  --blanco-60: rgba(255, 255, 255, .60);
+  --blanco-80: rgba(255, 255, 255, .80);
+  --blanco-85: rgba(255, 255, 255, .85);
+  --blanco-90: rgba(255, 255, 255, .90);
+
+  /* Tinta translúcida */
+  --tinta-05: rgba(22, 32, 42, .05);
+  --tinta-08: rgba(22, 32, 42, .08);
+  --tinta-10: rgba(22, 32, 42, .10);
+  --tinta-12: rgba(22, 32, 42, .12);
+  --tinta-15: rgba(22, 32, 42, .15);
+  --tinta-18: rgba(22, 32, 42, .18);
+  --tinta-25: rgba(22, 32, 42, .25);
+  --tinta-28: rgba(22, 32, 42, .28);
+  --tinta-35: rgba(22, 32, 42, .35);
+  --tinta-50: rgba(22, 32, 42, .50);
+
+  /* Azul y ámbar translúcidos */
+  --azul-40: rgba(28, 78, 143, .40);
+  --azul-70: rgba(28, 78, 143, .70);
+  --azul-80: rgba(28, 78, 143, .80);
+  --azul-2-50: rgba(61, 123, 214, .50);
+  --ambar-40: rgba(224, 162, 26, .40);
+  --reserva-fondo: rgba(255, 235, 190, .80);
+
+  /* Docks en 3D */
+  --dock-tapa-1: #F7F9FB;
+  --dock-tapa-2: #DCE3EA;
+  --dock-frente: #BFCAD4;
+  --dock-lado: #A8B5C1;
+  --dock-luz-apagada: #C5CED6;
+  --dock-sel-1: #E4EEFB;
+  --dock-sel-2: #BCD2EE;
+
+  /* Vehículos en 3D */
+  --veh-tapa-2: #E8EEF3;
+  --bici-frente: #2A5FA8;
+  --bici-lado: #1C4E8F;
+  --patinete-frente: #2E8F5B;
+  --patinete-lado: #22704A;
+  --reservado-frente: #D69A1C;
+  --reservado-lado: #B37F12;
+  --averiado-frente: #C4544A;
+  --averiado-lado: #A23E35;
+
+  /* Cuadrados de icono en la lista */
+  --ico-bici: #DCE8F8;
+  --ico-patinete: #DDF3E6;
+
+  /* Sombras con nombre */
+  --sombra-vidrio:
+    inset 0 1px 0 var(--vidrio-borde),
+    inset 0 0 0 1px var(--blanco-45),
+    0 18px 50px -18px var(--tinta-28),
+    0 2px 6px var(--tinta-05);
+  --sombra-pildora: 0 4px 14px -4px var(--tinta-25);
+  --sombra-tarjeta-hover: 0 12px 24px -12px var(--tinta-28);
+  --sombra-boton: inset 0 1px 0 var(--blanco-40), 0 14px 30px -10px var(--azul-70);
+  --sombra-boton-hover: inset 0 1px 0 var(--blanco-40), 0 20px 40px -12px var(--azul-80);
+  --sombra-anden: 0 40px 60px -20px var(--tinta-35), inset 0 0 0 1px var(--blanco-90);
 
   /* Tipografía */
-  --fuente-titulo: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
-  --fuente-texto: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --texto-14: 0.875rem;
-  --texto-16: 1rem;
-  --texto-20: 1.25rem;
-  --texto-28: 1.75rem;
-  --texto-40: 2.5rem;
+  --display: "Barlow Semi Condensed", system-ui, sans-serif;
+  --texto: "Atkinson Hyperlegible", system-ui, sans-serif;
 
-  /* Espaciado en múltiplos de 4 px */
-  --e1: 4px;
-  --e2: 8px;
-  --e3: 12px;
-  --e4: 16px;
-  --e6: 24px;
-  --e8: 32px;
-  --e12: 48px;
-
-  /* Radios por jerarquía */
-  --radio-dock: 3px;
-  --radio-boton: 8px;
-  --radio-hoja: 16px 16px 0 0;
-
-  /* Volumen de los docks (CSS 3D), en % del ancho de cada celda (cqi) */
-  --sombra-lado: rgb(0 0 0 / 0.3);
-  --luz-cima: rgb(255 255 255 / 0.28);
-  --hueco-hondo: rgb(31 36 39 / 0.22); /* asfalto en sombra */
-}
-
-html {
-  background: var(--hormigon);
-  color: var(--asfalto);
-  font-family: var(--fuente-texto);
-  font-size: 100%;
-  line-height: 1.5;
-}
-
-body { margin: 0; }
-
-h1, h2, h3 {
-  font-family: var(--fuente-titulo);
-  font-weight: 600;
-  line-height: 1.15;
-  margin: 0;
-}
-
-.cifra, .id {
-  font-family: var(--fuente-titulo);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-p, li { max-width: 70ch; }
-
-:focus-visible {
-  outline: 3px solid var(--azul-senal);
-  outline-offset: 2px;
+  /* Movimiento */
+  --muelle: linear(0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.100, 1.078 30.1%, 1.049 32.4%, .989 37.5%, .973 40.6%, .968 43.3%, .975 48.5%, .997 57.7%, 1.003 63.6%, 1);
 }
