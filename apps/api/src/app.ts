@@ -6,6 +6,7 @@ import { politicaBloqueo as politicaPorDefecto } from "./domain/extensiones.js";
 import { estaciones } from "./routes/estaciones.js";
 import { incidencias } from "./routes/incidencias.js";
 import { mantenimiento } from "./routes/mantenimiento.js";
+import { panel } from "./routes/panel.js";
 import { prestamos } from "./routes/prestamos.js";
 import { salud } from "./routes/salud.js";
 import { usuarios } from "./routes/usuarios.js";
@@ -27,6 +28,7 @@ export function crearApp(db: Db, deps: { politicaBloqueo?: PoliticaBloqueo } = {
     incidencias(db),
     usuarios(db),
     mantenimiento(db),
+    panel(db),
   );
 
   app.use((_req, _res, next) => next(new ErrorNegocio("NO_ENCONTRADO", "Recurso no encontrado")));
