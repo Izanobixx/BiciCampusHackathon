@@ -27,6 +27,14 @@ export function crearIncidencia(
   return Number(r.lastInsertRowid);
 }
 
+export function averiarVehiculo(db: Db, id: string): void {
+  db.prepare("UPDATE vehiculos SET estado = 'AVERIADO' WHERE id = ?").run(id);
+}
+
+export function anularReservaActiva(db: Db, vehiculoId: string): void {
+  db.prepare("UPDATE reservas SET estado = 'ANULADA' WHERE vehiculo_id = ? AND estado = 'ACTIVA'").run(vehiculoId);
+}
+
 export interface FilaIncidencia {
   id: number;
   vehiculoId: string;

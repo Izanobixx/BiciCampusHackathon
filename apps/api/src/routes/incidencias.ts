@@ -6,6 +6,7 @@ import { leerVehiculo } from "../db/prestamos-repo.js";
 import {
   ESTADOS_INCIDENCIA,
   TIPOS,
+  estadoTrasGrave,
   exigirOperario,
   gravedadDeTipo,
   idPublico,
@@ -63,6 +64,12 @@ export function incidencias(db: Db) {
         descripcion,
         creada: now,
       });
+      let estadoVehiculo = vehiculo.estado;
+      if (gravedad === "GRAVE") {
+        estadoVehiculo = estadoTrasGrave(vehiculo.estado);
+        if (estadoVehiculo !== vehiculo.estado) repo.averiarVehiculo(db, id);
+        if (vehiculo.estado === "RESERVADO") repo.anularReservaActiva(db, id);
+      }
       return {
         incidencia: {
           id: idPublico(nuevoId),
@@ -74,7 +81,7 @@ export function incidencias(db: Db) {
           estado: "ABIERTA",
           creadaEn: now.toISOString(),
         },
-        vehiculo: { id, estado: vehiculo.estado },
+        vehiculo: { id, estado: estadoVehiculo },
       };
     })();
     res.status(201).json(resultado);

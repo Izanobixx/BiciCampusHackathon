@@ -1,0 +1,29 @@
+import { describe, it, expect } from "vitest";
+import { calcularTop3, disponibilidadPct } from "../../src/domain/panel";
+
+describe("disponibilidadPct", () => {
+  it("redondea half-up a 1 decimal", () => {
+    expect(disponibilidadPct(79, 80)).toBe(98.8);
+    expect(disponibilidadPct(78, 79)).toBe(98.7);
+    expect(disponibilidadPct(0, 0)).toBe(0);
+    expect(disponibilidadPct(79, 79)).toBe(100);
+  });
+});
+
+describe("calcularTop3", () => {
+  const now = new Date("2026-12-08T10:00:00+01:00");
+  it("desempata por id y excluye exactamente 168 h", () => {
+    const r = calcularTop3(
+      [
+        { origenId: "ST-02", inicio: "2026-12-07T10:00:00+01:00" },
+        { origenId: "ST-01", inicio: "2026-12-07T10:00:00+01:00" },
+        { origenId: "ST-03", inicio: "2026-12-01T10:00:00+01:00" },
+      ],
+      now,
+    );
+    expect(r).toEqual([
+      { estacionId: "ST-01", salidas: 1 },
+      { estacionId: "ST-02", salidas: 1 },
+    ]);
+  });
+});
