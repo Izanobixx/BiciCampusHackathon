@@ -65,6 +65,14 @@ export function excesosDe(db: Db, usuarioId: string): Date[] {
   return filas.map((f) => new Date(f.fin));
 }
 
+export function prestamosFinalizadosDe(db: Db, usuarioId: string) {
+  return db
+    .prepare(
+      "SELECT id, codigo, vehiculo_id, fin FROM prestamos WHERE usuario_id = ? AND estado = 'FINALIZADO' AND fin IS NOT NULL",
+    )
+    .all(usuarioId) as { id: number; codigo: string; vehiculo_id: string; fin: string }[];
+}
+
 export function crearReserva(db: Db, usuarioId: string, vehiculoId: string, creada: Date, expira: Date) {
   const r = db
     .prepare("INSERT INTO reservas (usuario_id, vehiculo_id, creada, expira, estado) VALUES (?, ?, ?, ?, 'ACTIVA')")

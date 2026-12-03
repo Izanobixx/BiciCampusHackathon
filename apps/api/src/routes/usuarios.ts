@@ -1,0 +1,30 @@
+import { Router } from "express";
+import { z } from "zod";
+import type { Db } from "../db/conexion.js";
+import { prestamosFinalizadosDe } from "../db/prestamos-repo.js";
+import { construirCsv, formatearFechaLocal, ordenarViajes, COLUMNAS_VIAJES } from "../domain/exportacion.js";
+import { ErrorNegocio } from "../errors.js";
+
+const paramsSchema = z.object({ id: z.string().min(1), usuario: z.string() });
+
+export function usuarios(db: Db) {
+  const r = Router();
+  r.get("/usuarios/:id/viajes.csv", (req, res) => {
+    const p = paramsSchema.safeParse({ id: req.params.id, usuario: req.usuario });
+    if (!p.success) throw new ErrorNegocio("PARAMETRO_INVALIDO", "Falta la cabecera X-Usuario");
+    if (p.data.usuario !== p.data.id) throw new ErrorNegocio("NO_ES_TITULAR", "Solo el titular puede exportar sus viajes");
+    const filas = ordenarViajes(prestamosFinalizadosDe(db, p.data.id)).map((f) => {
+      const fila: string[] = COLUMNAS_VIAJES.map(() => "");
+      fila[0] = f.codigo;
+      fila[1] = f.vehiculo_id;
+      fila[6] = formatearFechaLocal(f.fin);
+      return fila;
+    });
+    res
+      .status(200)
+      .set("Content-Type", "text/csv; charset=utf-8")
+      .set("Content-Disposition", 'attachment; filename="viajes.csv"')
+      .send(Buffer.from(construirCsv(filas), "utf8"));
+  });
+  return r;
+}
