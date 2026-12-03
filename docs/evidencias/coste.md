@@ -1,5 +1,8 @@
 # Coste
 
+Tiempo de construcción por change, coste por persona y de dónde sale cada cifra. Todo viene de docs/evidencias/medicion.csv,
+de node .claude/hooks/budget.js report y de node scripts/panel.mjs. Donde el repo no tiene el dato, pone [PENDIENTE].
+
 ## De dónde sale cada cifra
 
 | cifra | fuente | cómo se obtiene | qué mide |
@@ -13,16 +16,92 @@
 Cuando dos cifras no coinciden, manda budget.js para el dinero (es lo que se descuenta del crédito) y telemetria.csv
 para el reparto entre agentes.
 
+## Tiempo de construcción por change
+
+Fuente: filas con fase construccion de docs/evidencias/medicion.csv. Los minutos son el intervalo entre medir inicio y
+medir fin de cada change. Los changes se construyen en paralelo en carriles distintos, así que sus intervalos se solapan
+y la suma de minutos no es tiempo de reloj. La columna historias sale de docs/trabajo/historias-E1.md a historias-E5.md
+(líneas "Change:").
+
+| change | inicio | fin | minutos | historias | minutos por historia |
+|---|---|---|---|---|---|
+| nucleo | 2026-12-02 18:11 | 2026-12-02 18:59 | 47,6 | sin historias | - |
+| e1-estaciones | 2026-12-03 10:24 | 2026-12-03 10:58 | 34,1 | 3 | 11,4 |
+| e2-reservar | 2026-12-03 10:35 | 2026-12-03 11:27 | 52,3 | 11 | 4,8 |
+| e1-busqueda | 2026-12-03 10:47 | 2026-12-03 11:02 | 15,4 | 3 | 5,1 |
+| e1-derivados | 2026-12-03 11:08 | 2026-12-03 11:29 | 21,4 | 3 | 7,1 |
+| e1-web | 2026-12-03 11:29 | 2026-12-03 12:01 | 31,7 | 3 | 10,6 |
+| e5-exportar-viajes | 2026-12-03 11:29 | 2026-12-03 11:53 | 23,3 | 2 | 11,7 |
+| e2-devolver | 2026-12-03 11:33 | 2026-12-03 12:03 | 29,7 | 6 | 5,0 |
+| e1-contrato | 2026-12-03 11:53 | 2026-12-03 12:07 | 13,3 | 3 | 4,4 |
+| e2-mantenimiento | 2026-12-03 12:06 | 2026-12-03 12:30 | 24,1 | 3 | 8,0 |
+| e2-web | 2026-12-03 13:08 | 2026-12-03 13:47 | 38,9 | 6 | 6,5 |
+| e4-reportar | 2026-12-03 13:14 | 2026-12-03 13:23 | 9,2 | 5 | 1,8 |
+| e4-cola | 2026-12-03 13:32 | 2026-12-03 13:51 | 19,6 | 5 | 3,9 |
+| e4-panel | 2026-12-03 14:01 | 2026-12-03 14:13 | 11,8 | 4 | 3,0 |
+| e4-web | 2026-12-03 14:07 | 2026-12-03 14:31 | 23,7 | 1 | 23,7 |
+| e4-efectos | 2026-12-03 14:15 | 2026-12-03 14:53 | 37,3 | 5 | 7,5 |
+| e3-tarifas | 2026-12-03 14:35 | 2026-12-03 14:43 | 8,1 | 9 | 0,9 |
+
+- 17 changes construidos y medidos; 441,5 minutos en total (coincide con la fila construccion del panel).
+- Sin nucleo (el único del día 2), 16 changes de épica: 393,9 minutos, una media de 24,6 por change, con un mínimo de
+  8,1 (e3-tarifas) y un máximo de 52,3 (e2-reservar).
+- Esos 16 changes cubren 72 historias: 5,5 minutos de construcción por historia de media (393,9 entre 72).
+- e3-tarifas es el caso que más se aleja: 9 historias en 8,1 minutos. Su intervalo empieza a las 14:35, después de sellada
+  su spec (12:32, docs/aprobaciones/openspec__changes__e3-tarifas.json), y lo que pasó entre medias no está medido.
+- Otras fases (medicion.csv): requisitos 81,7 minutos en total, planificar 73,4 y cambio 1085,5 (CR1 1056,8, que incluye
+  la noche entre el día 2 y el día 3, y CR2 28,7).
+
 ## Estimación por historia
 
 Antes de medir, estimamos entre 0,5 y 1 dólar por historia de usuario, de los requisitos al merge.
 
-Esta cifra se sustituye por la medida en cuanto termine el primer change:
-coste medido por historia = coste del change (budget.js, diferencia entre el inicio y el fin) dividido entre sus historias.
+Esta cifra se sustituye por la medida cuando haya coste por change: coste del change (budget.js, diferencia entre el
+inicio y el fin) dividido entre sus historias. Hoy el repo no guarda el coste de cada change, solo su tiempo (tabla
+anterior) y el coste de los dos CR, que medir.mjs sí calcula como diferencia de budget.js en una sola máquina:
 
-| change | historias | coste medido (USD) | coste por historia (USD) | fuente |
-|---|---|---|---|---|
-| (pendiente) | | | | |
+| cambio | coste medido (USD) | historias | coste por historia (USD) |
+|---|---|---|---|
+| CR1 | 11,78 | 29 | 0,41 (no es el coste aislado: el CR estuvo abierto unas 17 horas) |
+| CR2 | 2,59 | 19 | 0,14 |
 
-Con esa cifra se rellena la línea "coste: S= M= L=" de docs/equipo.md, que plan.mjs usa para comparar el plan con el
-"presupuesto restante:".
+Coste por change de construcción: [PENDIENTE]. Con esa cifra se rellena la línea "coste: S= M= L=" de docs/equipo.md,
+que plan.mjs usa para comparar el plan con el "presupuesto restante:". Mientras siga vacía, plan.mjs usa S=1 M=2 L=4.
+
+## Coste por persona
+
+Fuente: node .claude/hooks/budget.js report, que hay que ejecutar en la máquina de cada persona. El presupuesto del
+hackathon es de 50 $ por máquina. Solo se ha podido ejecutar en la máquina de esta sesión.
+
+| persona | git user.name | gasto (USD) | de 50 USD | sesiones | fuente |
+|---|---|---|---|---|---|
+| P1 Jaume | Jaume | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
+| P2 Sergio | Sergasgr | 46,14 | 92 % | 25 (budget.js) | dashboard de la consola de Anthropic, 3 dic 16:06, total de los tres días |
+| P3 Izan | Izan Pinto Fortea | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
+| P4 Mario | Mario Merino Martín | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
+| P5 Enric | Enric Hernández Minaya | [PENDIENTE] | [PENDIENTE] | [PENDIENTE] | budget.js report en su máquina |
+| Total del equipo | | [PENDIENTE] | | | |
+
+budget.js registró 24,96 $ en las sesiones de esta máquina; la diferencia son sesiones de otros días y de otras carpetas.
+
+La cifra de la fila de Sergio es la de la máquina de esta sesión en el momento de escribir este documento y sigue
+subiendo mientras se usa. Atribuir esa máquina a Sergio se apoya en que el git user.name de la sesión es Sergasgr.
+
+## Estimación del panel por agente
+
+Fuente: node scripts/panel.mjs (2026-12-03, 13:55 UTC), que multiplica los tokens de telemetria.csv por las tarifas
+orientativas de scripts/panel.mjs. Es una estimación, no la factura.
+
+| agente | ejecuciones | coste estimado (USD) |
+|---|---|---|
+| analista-b | 6 | 2,36 |
+| historiador | 4 | 1,99 |
+| arquitecto | 8 | 4,88 |
+| autor-tests | 9 | 1,97 |
+| programador | 10 | 1,52 |
+| revisor | 12 | 2,31 |
+| sin dato de agente | 117 | 0 (sin telemetría legible) |
+| Total estimado | | 15,04 |
+
+117 ejecuciones no tienen datos de tokens (la telemetría escribe SIN DATO cuando no entiende el formato del transcript),
+así que 15,04 $ es un suelo y no el gasto real. La cifra que manda para el dinero es la de budget.js.
