@@ -36,14 +36,14 @@ Para comprobar sellos, intentos y QA en cualquier paso, ejecuta node scripts/est
 - Subagente programador, con change=$ARGUMENTS (y qa=docs/trabajo/qa-$ARGUMENTS.md si vienes de un RECHAZADO).
 - ESTADO: ROJO o SPEC-DESVIADA: muestra el motivo y PARA. Decide una persona; si hay que corregir la spec, se vuelve al paso 1.
 
-### Paso 4: QA
+### Paso 4: Tareas (programador en VERDE, antes del revisor)
+- Marca [x] en openspec/changes/$ARGUMENTS/tasks.md las tasks que docs/trabajo/impl-$ARGUMENTS.md da por hechas. Nada más.
+
+### Paso 5: QA
 - Subagente revisor, con change=$ARGUMENTS.
 - Lee solo la primera línea de docs/trabajo/qa-$ARGUMENTS.md (contrato C7) o el VEREDICTO del mensaje final.
 - QA RECHAZADO (diff vigente): vuelve al paso 3 con qa. Como máximo 2 rechazos; al tercero, PARA y pide ayuda.
 - QA APROBADO (diff vigente): sigue.
-
-### Paso 5: Tareas
-- Marca [x] en openspec/changes/$ARGUMENTS/tasks.md las tasks que docs/trabajo/impl-$ARGUMENTS.md da por hechas. Nada más.
 
 ### Paso 6: PUERTA VISUAL (solo si $ARGUMENTS acaba en -web)
 - Lista las capturas de docs/trabajo/capturas/$ARGUMENTS/ y pide a la persona que las mire. PARA hasta que dé el visto bueno.
