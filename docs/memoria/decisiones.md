@@ -62,6 +62,7 @@ Este documento lo leen todos los agentes. Solo lo escribe el orquestador, despu�
 - D-032 (E1-R2, sobrecapacidad): más vehículos que capacidad no es un estado válido. El `max(0, ...)` de D-007 es solo defensivo y no lleva escenario. Las estaciones llenas se preparan dentro del test con la db del arnés. Decide: Sergio, 2026-12-03.
 - D-033 (E1-R1, estación inactiva): una estación inactiva no se lista, sus vehículos no aparecen en la búsqueda y `GET /estaciones/ST-09` da 404 `NO_ENCONTRADO` (D-003). Decide: Sergio, 2026-12-03.
 - D-034 (E1 frente a CR1): E1 se construye como base, con D-007 y D-009 tal como están. D-051, D-059 y D-067 entran después como delta de CR1 (MODIFIED en el change cr1), no en E1. Decide: Sergio, 2026-12-03.
+- D-035 (forma de las listas, E1): GET /api/estaciones devuelve { total, estaciones: [...] } y GET /api/vehiculos devuelve { total, vehiculos: [...] }. e1-estaciones crea la consulta base de vehículos y e1-busqueda la amplía con los filtros. Decide: Sergas, 2026-12-03.
 
 ## Pendientes
 
