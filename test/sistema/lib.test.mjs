@@ -151,6 +151,34 @@ test('parsear: CR con ids Cn y columna "Afecta a" con rangos', () => {
   assert.deepEqual(e.reglas[1].codes, ['DEVOLUCION_LIBRE_NO_PERMITIDA']);
 });
 
+const CR_SIN_AFECTA = `---
+title: Rebalanceo
+---
+| # | Regla | Código de error |
+|---|---|---|
+| W1 | Proceso de rebalanceo | — |
+| **W2** | Reponer | \`CUPO_OPERARIO\` |
+| X3 | Otra | - |
+| W11 | Panel | — |
+`;
+
+test('parsear: CR con ids Wn/Xn y sin columna "Afecta a"', () => {
+  const e = lib.parsear('CR2', CR_SIN_AFECTA);
+  assert.deepEqual(e.reglas.map((r) => r.id), ['CR2-W1', 'CR2-W2', 'CR2-X3', 'CR2-W11']);
+  assert.deepEqual(e.reglas.map((r) => r.afecta), [[], [], [], []]);
+  assert.deepEqual(e.reglas[1].codes, ['CUPO_OPERARIO']);
+});
+
+test('parsear: ids de letras en CR no se aceptan en épicas', () => {
+  assert.deepEqual(lib.parsear('E1', CR_SIN_AFECTA).reglas, []);
+});
+
+test('parsear: CR1 con Cn da las mismas reglas de antes', () => {
+  const e = lib.parsear('CR1', CR_TABLA);
+  assert.equal(e.reglas.length, 5);
+  assert.ok(e.reglas.every((r, i) => r.id === `CR1-C${i + 1}`));
+});
+
 test('parsear: Cn solo se acepta en documentos CR', () => {
   assert.deepEqual(lib.parsear('E1', CR_TABLA).reglas, []);
 });

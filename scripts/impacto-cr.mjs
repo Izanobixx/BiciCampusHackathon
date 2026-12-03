@@ -25,7 +25,7 @@ if (!contrato[id]) {
 }
 
 const clave = (r) => {
-  const m = /^([A-Z]+)(\d+)-[RC](\d+)$/.exec(r);
+  const m = /^([A-Z]+)(\d+)-[A-Z]+(\d+)$/.exec(r);
   return m ? [m[1], Number(m[2]), Number(m[3])] : [r, 0, 0];
 };
 const orden = (a, b) => {

@@ -436,11 +436,88 @@
   "CR2": {
     "titulo": "¡Cambio de requisitos! Rebalanceo y tareas del operario",
     "prioridad": "Alta",
-    "reglas": []
+    "reglas": [
+      {
+        "id": "CR2-W1",
+        "texto": "Un **proceso de rebalanceo** (endpoint o tarea, con el reloj inyectable, sin cron externo) evalúa cada estación activa y genera tareas. Solo se ejecuta entre **07:00 y 22:00**.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "CR2-W2",
+        "texto": "**`REPONER`**: se crea si los vehículos reservables de la estación son **menos del 25 %** de su capacidad (comparación con el valor exacto). `cantidad` = `⌈50 % × capacidad⌉ − reservables`.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "CR2-W3",
+        "texto": "**`RETIRAR`**: se crea si `docksLibres` es **menos del 10 %** de la capacidad (valor exacto). `cantidad` = `⌈25 % × capacidad⌉ − docksLibres`.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "CR2-W4",
+        "texto": "**`RECOGER`**: una por cada vehículo `FUERA_DE_ESTACION` (CR1). **`RECARGAR`**: una por cada patinete `DISPONIBLE` en estación con batería **< 20 %** (E1 R6).",
+        "codes": [
+          "FUERA_DE_ESTACION"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "CR2-W5",
+        "texto": "**Idempotencia:** no se crea una tarea si ya hay otra abierta (`PENDIENTE` o `ASIGNADA`) del mismo tipo para la misma estación o el mismo vehículo.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "CR2-W6",
+        "texto": "**Prioridad:** `ALTA` si la estación no tiene ningún reservable (`REPONER`) o ningún dock libre (`RETIRAR`); `MEDIA` en el resto de `REPONER` y `RETIRAR`; `BAJA` en `RECOGER` y `RECARGAR`. La cola se ordena por prioridad y por antigüedad.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "CR2-W7",
+        "texto": "El `OPERARIO` **toma** una tarea (`PENDIENTE` → `ASIGNADA`). Máximo **3 tareas asignadas** a la vez.",
+        "codes": [
+          "ROL_NO_AUTORIZADO",
+          "CUPO_OPERARIO"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "CR2-W8",
+        "texto": "**Completar** (`ASIGNADA` → `HECHA`): `REPONER` con `{ origenId, vehiculoIds[] }` mueve esos vehículos `DISPONIBLE` a la estación de la tarea; `RETIRAR` con `{ destinoId, vehiculoIds[] }` los mueve fuera; `RECOGER` con `{ estacionId }` aplica CR1 C7; `RECARGAR` pone la batería al 100 %.",
+        "codes": [
+          "VEHICULOS_INSUFICIENTES",
+          "VEHICULO_NO_DISPONIBLE",
+          "ESTACION_LLENA"
+        ],
+        "afecta": []
+      },
+      {
+        "id": "CR2-W9",
+        "texto": "En `REPONER` y `RETIRAR` hace falta **al menos 1 vehículo** y los vehículos deben estar en la estación de origen. La estación de destino debe tener docks libres para todos.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "CR2-W10",
+        "texto": "Si al volver a ejecutar el proceso la condición ya no se cumple, las tareas `PENDIENTE` pasan a `CANCELADA`. Las `ASIGNADA` no se tocan.",
+        "codes": [],
+        "afecta": []
+      },
+      {
+        "id": "CR2-W11",
+        "texto": "El panel de E4 añade dos KPI: **Tareas abiertas** (`PENDIENTE` + `ASIGNADA`) y **Tiempo medio de resolución** de las tareas `HECHA` en los últimos 7 días, en minutos.",
+        "codes": [],
+        "afecta": []
+      }
+    ]
   },
   "_catalogo": [
     "BATERIA_INSUFICIENTE",
     "BONO_YA_ACTIVO",
+    "CUPO_OPERARIO",
     "DESCRIPCION_INVALIDA",
     "DEVOLUCION_LIBRE_BLOQUEADA",
     "DEVOLUCION_LIBRE_NO_PERMITIDA",
@@ -461,6 +538,7 @@
     "TIPO_NO_APLICABLE",
     "TRANSICION_INVALIDA",
     "USUARIO_BLOQUEADO",
+    "VEHICULOS_INSUFICIENTES",
     "VEHICULO_NO_DISPONIBLE",
     "ZONA_PROHIBIDA"
   ]

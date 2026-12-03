@@ -18,7 +18,7 @@ export const normalizar = (t) => String(t ?? '').replace(/`/g, '').replace(/\s+/
 // Identificador de regla: "R1" pasa a "<ID>-R1" (y, en un CR, "C1" a "<ID>-C1").
 export function claveRegla(id, t) {
   const s = String(t ?? '').replace(/[`*]/g, '').trim().toUpperCase();
-  return /^R\d+$/.test(s) || (/^CR\d+$/.test(id) && /^C\d+$/.test(s)) ? `${id}-${s}` : s;
+  return /^R\d+$/.test(s) || (/^CR\d+$/.test(id) && /^[A-Z]+\d+$/.test(s)) ? `${id}-${s}` : s;
 }
 
 const partirHuecos = (md) => {
