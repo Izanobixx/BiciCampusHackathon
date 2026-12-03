@@ -32,7 +32,7 @@ export function vehiculos(db: Db, politicaBloqueo: PoliticaBloqueo) {
       const usuarioId = req.usuario;
       const now = req.now;
 
-      const cuerpo = db.transaction(() => {
+      const operacion = db.transaction(() => {
         const v = repo.leerVehiculo(db, id.data);
         if (!v) throw new ErrorNegocio("NO_ENCONTRADO", "Vehículo no encontrado");
         const reservas = repo.reservasActivas(db, usuarioId);
@@ -42,6 +42,7 @@ export function vehiculos(db: Db, politicaBloqueo: PoliticaBloqueo) {
             vehiculo: v,
             reservasActivas: reservas,
             tienePrestamoEnCurso: repo.tienePrestamoEnCurso(db, usuarioId),
+            reservaCaducadaSinAvisar: repo.reservaCaducadaSinAvisar(db, usuarioId, v.id) !== undefined,
             excesos: repo.excesosDe(db, usuarioId),
             politicaBloqueo,
           },
@@ -78,8 +79,17 @@ export function vehiculos(db: Db, politicaBloqueo: PoliticaBloqueo) {
           },
           vehiculo: { id: v.id, estado: "EN_USO" },
         };
-      })();
-      res.status(201).json(cuerpo);
+      });
+      try {
+        res.status(201).json(operacion());
+      } catch (e) {
+        // El aviso persiste aunque el 409 revierta la transacción [E2-R6].
+        if (e instanceof ErrorNegocio && e.code === "RESERVA_CADUCADA") {
+          const rid = repo.reservaCaducadaSinAvisar(db, usuarioId, id.data);
+          if (rid !== undefined) repo.marcarAvisada(db, rid);
+        }
+        throw e;
+      }
     });
   }
 

@@ -100,3 +100,42 @@ export function crearPrestamo(
   if (reservaId !== undefined) db.prepare("UPDATE reservas SET estado = 'CONSUMIDA' WHERE id = ?").run(reservaId);
   return { id: Number(r.lastInsertRowid), codigo };
 }
+
+export function reservasActivasTodas(db: Db) {
+  const filas = db.prepare("SELECT id, vehiculo_id, expira FROM reservas WHERE estado = 'ACTIVA'").all() as {
+    id: number;
+    vehiculo_id: string;
+    expira: string;
+  }[];
+  return filas.map((f) => ({ id: f.id, vehiculoId: f.vehiculo_id, expira: new Date(f.expira) }));
+}
+
+export function caducarReserva(db: Db, id: number, vehiculoId: string) {
+  db.prepare("UPDATE reservas SET estado = 'CADUCADA' WHERE id = ?").run(id);
+  db.prepare("UPDATE vehiculos SET estado = 'DISPONIBLE' WHERE id = ? AND estado = 'RESERVADO'").run(vehiculoId);
+}
+
+export function prestamosEnCurso(db: Db) {
+  const filas = db.prepare("SELECT id, inicio, excedido FROM prestamos WHERE estado = 'EN_CURSO'").all() as {
+    id: number;
+    inicio: string;
+    excedido: number;
+  }[];
+  return filas.map((f) => ({ id: f.id, inicio: new Date(f.inicio), excedido: f.excedido === 1 }));
+}
+
+export function marcarExcedido(db: Db, id: number) {
+  db.prepare("UPDATE prestamos SET excedido = 1 WHERE id = ?").run(id);
+}
+
+/** Id de la reserva más reciente del usuario sobre el vehículo si está CADUCADA y sin avisar. */
+export function reservaCaducadaSinAvisar(db: Db, usuarioId: string, vehiculoId: string): number | undefined {
+  const f = db
+    .prepare("SELECT id, estado, avisada FROM reservas WHERE usuario_id = ? AND vehiculo_id = ? ORDER BY id DESC LIMIT 1")
+    .get(usuarioId, vehiculoId) as { id: number; estado: string; avisada: number } | undefined;
+  return f && f.estado === "CADUCADA" && f.avisada === 0 ? f.id : undefined;
+}
+
+export function marcarAvisada(db: Db, id: number) {
+  db.prepare("UPDATE reservas SET avisada = 1 WHERE id = ?").run(id);
+}
