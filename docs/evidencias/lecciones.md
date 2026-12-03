@@ -137,21 +137,26 @@ rama.
 
 ### 10. npm run dev fallaba con la base vacía y con una base antigua
 
-- Qué pasó (relato del equipo): en una carpeta limpia, `npm run dev` arrancaba con la base de datos vacía; con una base
+- Qué pasó (copiado de la sesión de Sergas, 3 dic): en una carpeta limpia, `npm run dev` arrancaba con la base de datos vacía; con una base
   antigua, la API respondía 500.
 - Arreglo: commit e0a9c33 ("fix: npm run dev siembra la base antes de arrancar", PR 153, 15:47): package.json añade
   `"predev": "npm run seed"`, así que `npm run dev` siembra siempre antes de arrancar. Sigue a la lección 7 (a7f989c,
   que arregló que solo arrancara la API).
-- Regla: probar el arranque en una carpeta limpia y con una base vieja antes de dar por buena una demo. Qué mensaje
-  exacto daba el 500: [PENDIENTE], el repo no lo guarda.
+- Salida observada (copiado de la sesión de Sergas, 3 dic): con la base antigua, `curl http://localhost:3001/api/estaciones`
+  devolvió `{"code":"ERROR_INTERNO","message":"Error interno"}` a las 15:44; sin base de datos, la web mostraba "No hay
+  estaciones abiertas ahora mismo".
+- Regla: probar el arranque en una carpeta limpia y con una base vieja antes de dar por buena una demo.
 
 ### 11. El programador paró en SPEC-DESVIADA en lugar de tocar un test sellado
 
-- Qué pasó (relato del equipo): en CR1 el programador llegó a 160 de 161 tests en verde y se detuvo en SPEC-DESVIADA en
+- Qué pasó (copiado de la sesión de Sergas, 3 dic): en CR1 el programador llegó a 160 de 161 tests en verde y se detuvo en SPEC-DESVIADA en
   vez de editar el test sellado que fallaba; el autor-tests corrigió el test.
-- Lo que se ve en el repo: el sello del test es de tipo `auto` (el hook del autor-tests) a las 14:17 UTC (15:17), tras el
-  commit 50281a6 de las 15:15 que añade el test, y el QA final da 161 de 161 (qa-cr1-devolucion-libre.md). El repo no
-  conserva el parte de SPEC-DESVIADA ni la cuenta de 160: [PENDIENTE]. SPEC-DESVIADA solo aparece definido en
+- Parte del orquestador (copiado de la sesión de Sergas, 3 dic): "ESTADO: SPEC-DESVIADA. 160 de 161 tests en verde. Falla
+  [US-132] CA2 [CR1-C7]: espera un préstamo EN_CURSO y recibe FINALIZADO". El autor-tests corrigió el test y se selló de
+  nuevo a las 15:17.
+- Lo que se ve en el repo y lo confirma: el sello del test es de tipo `auto` (el hook del autor-tests) a las 14:17 UTC
+  (15:17), tras el commit 50281a6 de las 15:15 que añade el test, y el QA final da 161 de 161
+  (qa-cr1-devolucion-libre.md). El parte en sí no está guardado en el repo; SPEC-DESVIADA solo aparece definido en
   docs/borradores/construccion.md.
 - Regla: es el comportamiento que queremos. El programador no toca tests ni spec; si un test sellado y la spec no
   casan, para y lo decide una persona, y quien corrige el test es el autor-tests, que lo vuelve a sellar.
