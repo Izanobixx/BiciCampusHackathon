@@ -5,6 +5,7 @@ const v = (tipo: string, bateria: number | null, estado = "DISPONIBLE") => ({
   id: "X-1",
   tipo,
   estacionId: "ST-01",
+  zonaId: null,
   estado,
   bateria,
 });

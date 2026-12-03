@@ -6,6 +6,7 @@ import { negocio } from "./negocio.js";
 export const filtrosVehiculos = z.object({
   tipo: z.enum(["BICI", "PATINETE"]).optional(),
   estacionId: z.string().min(1).optional(),
+  estado: z.enum(["DISPONIBLE", "RESERVADO", "AVERIADO", "FUERA_DE_ESTACION"]).optional(),
   bateriaMin: z
     .string()
     .regex(/^\d+$/)
@@ -25,6 +26,7 @@ export function filtrarVehiculos(vehiculos: VehiculoPresente[], f: Partial<Filtr
   return vehiculos.filter(
     (v) =>
       (f.tipo === undefined || v.tipo === f.tipo) &&
+      (f.estado === undefined || v.estado === f.estado) &&
       (f.bateriaMin === undefined || (v.bateria !== null && v.bateria >= f.bateriaMin)) &&
       (!f.soloDisponibles || v.estado === "DISPONIBLE"),
   );
@@ -43,7 +45,7 @@ export function reservable(v: VehiculoPresente): boolean {
 export type VehiculoVista<T = VehiculoPresente> = T & { reservable: boolean; bateriaBaja: boolean };
 
 /** Admite vehículos en uso (estacionId null) al ser genérica sobre la entrada. */
-export function conMarcas<T extends Omit<VehiculoPresente, "estacionId">>(v: T): VehiculoVista<T> {
+export function conMarcas<T extends Omit<VehiculoPresente, "estacionId" | "zonaId">>(v: T): VehiculoVista<T> {
   const base = v as unknown as VehiculoPresente;
   return { ...v, reservable: reservable(base), bateriaBaja: bateriaBaja(base) };
 }

@@ -8,6 +8,12 @@ const usuarios = [
   ["u5", "Joan Martí", "GESTOR"],
 ] as const;
 
+const zonas = [
+  ["Z-01", "Explanada del Ágora", "LIBRE"],
+  ["Z-02", "Paseo peatonal del Rectorado", "PROHIBIDA"],
+  ["Z-03", "Aparcamiento ETSID", "LIBRE"],
+] as const;
+
 const bonos = [
   ["u2", "PLUS", "2026-11-15", "2026-12-14"],
   ["u3", "BASICO", "2026-11-01", "2026-11-30"],
@@ -34,6 +40,9 @@ export function sembrar(db: Db): void {
   db.transaction(() => {
     const insUsuario = db.prepare("INSERT INTO usuarios (id, nombre, rol) VALUES (?, ?, ?)");
     for (const u of usuarios) insUsuario.run(...u);
+
+    const insZona = db.prepare("INSERT OR REPLACE INTO zonas (id, nombre, tipo) VALUES (?, ?, ?)");
+    for (const z of zonas) insZona.run(...z);
 
     const insBono = db.prepare("INSERT INTO bonos (usuario_id, tipo, inicio, fin) VALUES (?, ?, ?, ?)");
     for (const b of bonos) insBono.run(...b);

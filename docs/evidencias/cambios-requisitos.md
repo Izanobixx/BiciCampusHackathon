@@ -51,3 +51,22 @@ c2124be feat(skill): diseno-bicicampus alineada con Andén de cristal
   INCUMPLIDO: durante un CR no se modifica ningún agente ni ninguna skill.
 - Coste: 11.78 $
 
+## CR1-DEVOLUCION-LIBRE
+
+- Llegada: 2026-12-03 14:56 (Europe/Madrid)
+- Cierre: 2026-12-03 15:21 (Europe/Madrid)
+- Minutos: 25.4
+- Modo: SIN DATO
+- Reglas tocadas: ninguno
+- Changes pausados: ninguno
+- Changes creados: ninguno
+- Tests modificados: 
+```
+.../test/aceptacion/cr1-devolucion-libre.test.ts   | 1250 ++++++++++++++++++++
+ apps/api/test/unit/derivados.test.ts               |    1 +
+ apps/api/test/unit/vehiculos.test.ts               |    1 +
+ 3 files changed, 1252 insertions(+)
+```
+- Agentes o skills modificados: ninguno
+- Coste: 4.21 $
+

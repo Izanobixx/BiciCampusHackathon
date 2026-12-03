@@ -1,6 +1,13 @@
 export type Semaforo = "LLENA" | "VACIA" | "NORMAL";
 
-export type VehiculoPresente = { id: string; tipo: string; estacionId: string; estado: string; bateria: number | null };
+export type VehiculoPresente = {
+  id: string;
+  tipo: string;
+  estacionId: string | null;
+  zonaId: string | null;
+  estado: string;
+  bateria: number | null;
+};
 
 /** Docks libres: capacidad menos vehículos presentes, nunca negativo (D-032). */
 export function docksLibres(capacidad: number, presentes: number): number {
