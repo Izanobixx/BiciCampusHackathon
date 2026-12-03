@@ -6,6 +6,7 @@ export type VehiculoDock = {
   id: string;
   tipo: "BICI" | "PATINETE";
   estado: "DISPONIBLE" | "AVERIADO" | "RESERVADO" | "EN_USO";
+  bateriaBaja?: boolean;
 };
 
 type Props = {
@@ -48,7 +49,7 @@ function Caja({ clase, hijos }: { clase: string; hijos?: React.ReactNode }) {
 }
 
 function Dock({ numero, v }: { numero: number; v?: VehiculoDock }) {
-  const luz = !v ? "apagada" : v.estado === "AVERIADO" ? "averiado" : v.estado === "RESERVADO" ? "reservado" : v.estado === "DISPONIBLE" ? "libre" : "apagada";
+  const luz = !v ? "apagada" : v.estado === "AVERIADO" ? "averiado" : v.estado === "RESERVADO" ? "reservado" : v.estado === "DISPONIBLE" ? (v.bateriaBaja ? "bateria-baja" : "libre") : "apagada";
   const color = v ? (v.estado === "AVERIADO" ? "averiado" : v.estado === "RESERVADO" ? "reservado" : v.tipo === "BICI" ? "bici" : "patinete") : "";
   return (
     <div className="dock">
@@ -75,7 +76,7 @@ export function FilaDocks({ nombre, capacidad, vehiculos }: Props) {
       onPointerMove={girar}
       onPointerLeave={(e) => e.currentTarget.style.removeProperty("--giro")}
     >
-      <div className="anden" role="group" aria-label={describirAnden(nombre, capacidad, vehiculos)}>
+      <div className={`anden filas-${filas.length}`} role="group" aria-label={describirAnden(nombre, capacidad, vehiculos)}>
         {filas.map((fila) => (
           <div className="anden-fila" key={fila[0]} style={{ "--n": fila.length } as CSSProperties}>
             {fila.map((i) => (

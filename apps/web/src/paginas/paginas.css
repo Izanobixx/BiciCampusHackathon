@@ -38,7 +38,7 @@ nav { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: v
   background: color-mix(in srgb, var(--pildora, var(--tinta-2)) 16%, var(--blanco));
   color: var(--texto-pildora, var(--tinta-2));
 }
-.semaforo-vacia, .estado-averiado { --pildora: var(--rojo); --texto-pildora: var(--rojo-texto); }
+.semaforo-vacia, .estado-averiado, .estado-bateria-baja { --pildora: var(--rojo); --texto-pildora: var(--rojo-texto); }
 .semaforo-normal, .estado-disponible { --pildora: var(--verde); --texto-pildora: var(--verde-texto); }
 .semaforo-llena, .estado-reservado { --pildora: var(--ambar); --texto-pildora: var(--ambar-texto); }
 

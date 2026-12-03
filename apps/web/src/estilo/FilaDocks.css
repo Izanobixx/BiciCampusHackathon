@@ -23,8 +23,11 @@
   scale: 1.2;
   transition: transform .8s var(--muelle);
 }
+/* Con dos filas la losa es más profunda: se reduce para que quepa entera y se separan las filas para ver sus números. */
+.anden.filas-2 { gap: 72px; scale: .9; }
 @media (max-width: 999px) {
   .anden { scale: .55; }
+  .anden.filas-2 { scale: .48; }
 }
 
 .anden-fila { display: flex; gap: 16px; transform-style: preserve-3d; }
@@ -89,6 +92,7 @@
 }
 .luz-libre { background: var(--verde-2); box-shadow: 0 0 14px 2px var(--verde-2); }
 .luz-reservado { background: var(--ambar); box-shadow: 0 0 14px 2px var(--ambar); }
+.luz-bateria-baja { background: var(--rojo); box-shadow: 0 0 14px 2px var(--rojo); }
 .luz-averiado { background: var(--rojo); box-shadow: 0 0 14px 2px var(--rojo); animation: parpadeo 1.4s steps(2) infinite; }
 @keyframes parpadeo { 50% { opacity: .35; } }
 

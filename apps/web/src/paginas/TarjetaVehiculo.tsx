@@ -5,6 +5,7 @@ const ESTADO = { DISPONIBLE: "Libre", RESERVADO: "Reservado", AVERIADO: "Averiad
 
 export function TarjetaVehiculo({ v, estacion }: { v: Vehiculo; estacion?: string }) {
   const id = `veh-${v.id}`;
+  const baja = v.bateriaBaja && v.estado === "DISPONIBLE";
   return (
     <li className="tarjeta" aria-labelledby={id}>
       <span className={`icono icono-${v.tipo === "BICI" ? "bici" : "patinete"}`}>
@@ -17,10 +18,13 @@ export function TarjetaVehiculo({ v, estacion }: { v: Vehiculo; estacion?: strin
             {[estacion, v.bateria !== null ? `${v.bateria} %` : null].filter(Boolean).join(", ")}
           </span>
         )}
-        {v.bateriaBaja && <span className="etiqueta etiqueta-rojo">Batería baja</span>}
         {v.reservable === false && <span className="etiqueta etiqueta-ambar">No reservable</span>}
       </div>
-      <span className={`pildora estado-${v.estado.toLowerCase()}`}>{ESTADO[v.estado]}</span>
+      {baja ? (
+        <span className="pildora estado-bateria-baja">Batería baja</span>
+      ) : (
+        <span className={`pildora estado-${v.estado.toLowerCase()}`}>{ESTADO[v.estado]}</span>
+      )}
     </li>
   );
 }
