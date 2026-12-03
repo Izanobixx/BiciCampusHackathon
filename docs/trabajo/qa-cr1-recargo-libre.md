@@ -1,45 +1,54 @@
 VEREDICTO: APROBADO
 
 ## CRITERIOS
-34 escenarios en la spec (11 ADDED + 23 MODIFIED: US-44 x7, US-45 x8, US-46 x8). Cada uno tiene un it con título idéntico en apps/api/test/aceptacion/cr1-recargo-libre.test.ts (34 tests, ninguno PENDIENTE, ninguno sobrante). Los it de los escenarios modificados se han quitado de e3-tarifas.test.ts (37 tests restantes, correcto en un CR). Todos los tests comprueban status 200 (en `cobrar`) y valores exactos con toBe (minutos, importeCent, recargoCent, totalCent, bonoAplicado, bateria, estado, zona_id, estacion_id).
-- [US-135] CA1, CA2, CA3, CA4, CA5, CA6: ok
-- [US-136] CA1, CA2, CA3, CA4, CA5: ok
-- [US-44] CA1 a CA7: ok
-- [US-45] CA1 a CA8: ok
-- [US-46] CA1 a CA8: ok
-Total 34/34 ok.
+Spec: 34 escenarios. Tests en apps/api/test/aceptacion/cr1-recargo-libre.test.ts: 34, con título idéntico, sin PENDIENTE y sin sobrantes. Cada test comprueba status 200 (en `cobrar` o explícito), minutos, importeCent, recargoCent, totalCent y bono según el escenario. Los de GRAVE y de AVERIADO comprueban también estado, zona_id y estacion_id con una consulta a la base.
+- [US-135] CA1 [CR1-C5] u1 devuelve P-017 en Z-01 tras 10 min y paga 300: ok
+- [US-135] CA2 [CR1-C5] u2 con BONO_PLUS devuelve P-004 en Z-03 y paga 200: ok
+- [US-135] CA3 [CR1-C5] u1 con incidencia LEVE propia paga el recargo libre: ok
+- [US-135] CA6 [CR1-C5] u1 excedido en devolución libre paga recargo 600 y total 1200: ok
+- [US-135] CA5 [CR1-C5] u1 con GRAVE propia no paga ni recargo libre: ok
+- [US-135] CA4 [CR1-C4] u1 con GRAVE de u2 sobre P-017 paga 300 y P-017 queda AVERIADO: ok
+- [US-136] CA1 a CA5 [CR1-C5]: ok (5 tests)
+- [US-44] CA1 a CA7 [E3-R3]: ok (7 tests)
+- [US-45] CA1 a CA8 [E3-R3]: ok (8 tests)
+- [US-46] CA1 a CA8 [E3-R4]: ok (8 tests)
+
+Los 17 tests retirados de e3-tarifas.test.ts ([US-44] CA1-5, [US-45] CA1-7, [US-46] CA1-5) son los que el CR modifica y reaparecen en el fichero del change. Es lo que pide la skill.
+
+Ejecución: 34/34 del change en verde, más 4 tests unitarios.
 
 ## SEGURIDAD
-1. zod en endpoint: prestamos.ts:34 (idSchema.safeParse) y :44 (cuerpoSchema.safeParse). El diff no añade endpoints. ok
-2. SQL parametrizado: grep de `prepare(`...${` solo devuelve consultas.ts:29, :48 e incidencias-repo.ts:63, que interpolan constantes internas (columnas, sql) y pasan los valores con `?`. Ninguna está en el diff. ok
-3. Titular y rol: el diff no toca esas comprobaciones (NO_ES_TITULAR sigue en el orden de design.md). La suite entera está en verde en el api (635 passed). ok
+1. zod en endpoints: el diff no añade rutas. `apps/api/src/routes/prestamos.ts:34` (idSchema.safeParse) y `:44` (cuerpoSchema.safeParse) siguen validando la entrada. ok
+2. SQL parametrizado: el grep devuelve 3 coincidencias (consultas.ts:29, consultas.ts:48, incidencias-repo.ts:63). Ninguna está en el diff. Interpolan solo constantes internas (`columnas`, `presentes`, `sql`) y los valores van con `?`. ok
+3. Titular y rol: el cambio no toca esa lógica. Los tests de NO_ES_TITULAR y ROL_NO_AUTORIZADO de otros changes pasan en `npm test` (api 635/635). Los de GRAVE propia y ajena (CA5, CA4) comprueban que solo se anula el cobro del titular. ok
 4. eval, new Function, child_process: grep vacío. ok
 5. IA en el producto: grep vacío. ok
-6. Secretos: grep de api_key, secret y password vacío; git status sin ficheros .env. ok
-7. Errores 500: app.ts:48 devuelve solo {code: ERROR_INTERNO, message: "Error interno"}, sin stack. ok
-8. X-Reloj: middleware.ts:20 lo ignora si NODE_ENV === "production". ok
-9. npm audit --omit=dev: found 0 vulnerabilities. El diff no añade dependencias. ok
-10. Límites: express.json() (app.ts:20) usa el límite por defecto de 100 kb. El change no añade campos de texto. ok
-Sistema de agentes: el diff main...HEAD no toca .claude/, scripts/ ni test/sistema/.
+6. Secretos: grep de api_key, secret y password vacío; `git status --short` sin salida (ningún .env). ok
+7. Errores 500: `apps/api/src/app.ts:48` devuelve `{code:"ERROR_INTERNO", message:"Error interno"}` sin stack. ok
+8. X-Reloj: `apps/api/src/middleware.ts:20` ignora la cabecera si `NODE_ENV === "production"`. ok
+9. Dependencias: `npm audit --omit=dev` da 0 vulnerabilidades. El diff no añade ninguna dependencia. ok
+10. Límites de entrada: `express.json()` sin límite explícito en `apps/api/src/app.ts:20`. Es anterior al change y no es de este diff. BAJA, sin cambios de este change.
+
+Parámetros de negocio: el grep sobre tarifas.ts y prestamos.ts solo encuentra `(100 - plusDescuentoPct) + 50) / 100` en tarifas.ts:32, que es aritmética de porcentaje de código previo. `cobroLibre` usa `negocio.recargoLibreCent`. Se eliminó el import de `negocio` en prestamos.ts. ok
 
 ## HALLAZGOS
-1. apps/api/test/aceptacion/cr1-recargo-libre.test.ts:109-113 y 122-125 [BAJA]: en CA5 y CA4 de US-135 el AVERIADO con zonaId y estacionId null se comprueba solo en la fila de la base de datos. No se comprueba res.body.vehiculo. La task 2.2 pide que la respuesta lleve vehiculo.estado, zonaId y estacionId coherentes, pero la spec no lo exige. No bloquea.
-2. apps/api/test/unit/recargo-libre.test.ts:3 [BAJA]: el test unitario importa negocio.ts. Está permitido en unit y no es un test de aceptación. Es solo una nota.
-3. Alcance: los cambios de producción son los que piden las tasks 1.1, 1.2, 2.1 y 2.2. No hay números de negocio escritos en la lógica (recargoLibreCent se lee de negocio.ts) ni dependencias nuevas. Sin hallazgos.
-4. Cobro con GRAVE ajena: la GRAVE de otro usuario no anula el cobro (CA4 ok). `anulaCobro` se calcula una sola vez y se reutiliza en `cobroLibre`. El orden de design.md se respeta. Sin hallazgo.
+1. package.json:13 [BAJA] `"predev": "npm run seed"` aparece en `git diff main...HEAD`. Ninguna task lo pide. Viene del merge de origin/main. Si main local está desfasado, desaparece al actualizarlo; si no, es cambio ajeno al change.
+2. apps/api/test/unit/recargo-libre.test.ts:3 [BAJA] El test unitario importa `negocio.ts` y compara contra `negocio.recargoLibreCent`, en lugar de usar el literal 100 como oráculo independiente. Los tests de aceptación sí usan literales, así que el riesgo es bajo.
+3. apps/api/src/domain/incidencias.ts:120 [BAJA] `estadoAlDevolverLibre` duplica la lógica de `estadoAlDevolver`. Lo piden las tasks 1.2 y 2.2, así que no es sobreconstrucción grave. Se anota por si conviene unificarlas.
+4. apps/api/src/routes/prestamos.ts:76-78 [BAJA] Con `anulado` verdadero, `cobroSinLibre` ya viene a 0 y `cobroLibre` recibe `anulado=true`. La rama funciona y los tests la cubren. La anulación queda repartida en dos sitios, lo que hace el código más difícil de seguir.
 
-Tests de apps/web: el informe del programador dice que fallan por localStorage y que no lo comprobó contra el estado anterior. Evidencia propia: `git diff main --stat -- apps/web package.json package-lock.json apps/web/package.json` sale vacío, es decir, el código y la configuración web son idénticos a main. Además, ningún fichero de apps/web/test ni de apps/web/src importa apps/api ni nuevaApp (grep vacío). Los fallos ("Cannot read properties of undefined (reading 'setItem'/'clear')" y el aviso "localStorage is not available because --localstorage-file was not provided", propio del Node del entorno con jsdom) no pueden venir de este change, que solo toca apps/api. No pude ejecutar los tests web sobre main (ver SIN VERIFICAR). No es hallazgo de este change, pero `npm test` en la raíz sale con código 1 por la parte web.
+Sin hallazgos ALTA ni MEDIA. El diff no toca .claude/, scripts/ ni test/sistema/.
 
 ## EVIDENCIA
-- `npx vitest run apps/api/test/aceptacion/cr1-recargo-libre.test.ts apps/api/test/aceptacion/e3-tarifas.test.ts apps/api/test/unit/recargo-libre.test.ts`: Test Files 3 passed (3), Tests 75 passed (75)
-- `npm run build`: tsc --noEmit de api y web en verde, "✓ built in 2.96s"
-- `npm test`: api Test Files 27 passed (27), Tests 635 passed (635). web: fallan e4-web (5/5), e2-web (36/36) y e1-web (con "Unable to find an element with the text: Esa estación no existe o está cerrada"). Salida truncada, ver SIN VERIFICAR.
-- `npm audit --omit=dev`: found 0 vulnerabilities
-- `node scripts/estado.mjs cr1-recargo-libre`: change cr1-recargo-libre: spec INTACTO, tests INTACTO, QA SIN_VEREDICTO, intentos en rojo 0/3
-- Greps de seguridad: ver SEGURIDAD
+- `npx vitest run apps/api/test/aceptacion/cr1-recargo-libre.test.ts apps/api/test/unit/recargo-libre.test.ts` -> "Tests  38 passed (38)"
+- `npm run build` -> "✓ built in 2.60s" (tsc de api y web sin errores)
+- `npm test` -> api: "Test Files  27 passed (27)" y "Tests  635 passed (635)". web: falla con "Cannot read properties of undefined (reading 'setItem')" y "localStorage is not available because --localstorage-file was not provided". El comando sale con código 1 por la parte web (ver SIN VERIFICAR). Los tests de sistema (`test:sistema`) no llegaron a ejecutarse porque `npm run test --workspaces` se detuvo antes.
+- `npm audit --omit=dev` -> "found 0 vulnerabilities"
+- `node scripts/estado.mjs cr1-recargo-libre` -> "change cr1-recargo-libre: spec INTACTO, tests INTACTO, QA APROBADO (DIFF CAMBIADO: revisar otra vez), intentos en rojo 0/3" (el sello anterior caducó por el merge; este informe lo renueva)
+- grep de seguridad: puntos 1, 2, 4, 5, 6, 8 y de parámetros ejecutados como se describe arriba.
 
 ## SIN VERIFICAR
-- Fallos de apps/web contra main: la guardia solo permite lectura, así que no pude hacer checkout de main ni ejecutar los tests web allí. La conclusión de que son previos y ajenos al change se apoya en que apps/web y los package.json no difieren de main, y en que los tests web no dependen del código de la API. No es una ejecución sobre main.
-- La salida de `npm test` quedó truncada en la parte web, y entre medias no vi el detalle de e1-web. Tampoco vi si los tests unitarios de la web (formato, FilaDocks) pasan. Sí pasan, según las líneas visibles.
-- La versión de Node (`node --version`) está bloqueada por la guardia. El aviso de localStorage apunta a Node con localStorage experimental.
-- No ejecuté `npm audit` con dependencias de desarrollo. Tampoco comprobé que el código del programador cumple D-013, D-053, D-061, D-065 y D-075 más allá de lo que ejercitan los tests.
+- Tests de apps/web: fallan en local por Node 26 (localStorage de jsdom). La persona ha confirmado que el CI usa Node 22 y está en verde. No pude ejecutarlos en Node 22. El change no toca apps/web, así que no hay relación causal visible. Lo acepto sobre esa confirmación.
+- `npm run test:sistema`: no se ejecutó porque el fallo de web corta la cadena `&&` de `npm test`. El diff no toca test/sistema/.
+- Los puntos de titular y rol dependen de tests de otros changes. Este change no cambia esa lógica.
+- No se abrió cr1-devolucion-libre.test.ts para comprobar que se retiraron los tests de US-35 CA13 que menciona design.md. Esa suite pasa completa (161 tests), así que no hay contradicción observable.
